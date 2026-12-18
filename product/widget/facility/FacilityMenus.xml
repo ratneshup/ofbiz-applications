@@ -32,6 +32,12 @@ under the License.
             <link target="FindShipmentGatewayConfig"/>
         </menu-item>
         <menu-item name="shipment" title="${uiLabelMap.ProductShipments}"><link target="FindShipment"/></menu-item>
+        <menu-item name="inventoryCycleCount" title="${uiLabelMap.ProductInventoryCycleCount}">
+            <condition>
+                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+            </condition>
+            <link target="FindInventoryCycleCount"/>
+        </menu-item>
         <menu-item name="reports" title="${uiLabelMap.CommonReports}">
             <condition>
                 <not><if-empty field="facilityId"/></not>
@@ -53,6 +59,12 @@ under the License.
             <link target="/facility/control/FindShipmentGatewayConfig" url-mode="inter-app"/>
         </menu-item>
         <menu-item name="shipment" title="${uiLabelMap.ProductShipments}"><link target="/facility/control/FindShipment" url-mode="inter-app"/></menu-item>
+        <menu-item name="inventoryCycleCount" title="${uiLabelMap.ProductInventoryCycleCount}">
+            <condition>
+                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+            </condition>
+            <link target="/facility/control/FindInventoryCycleCount" url-mode="inter-app"/>
+        </menu-item>
         <menu-item name="reports" title="${uiLabelMap.CommonReports}">
             <condition>
                 <not><if-empty field="facilityId"/></not>

@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+
+<entitymodel xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://ofbiz.apache.org/dtds/entitymodel.xsd">
+    <title>Entity Definitions for the Inventory Cycle Count</title>
+    <description>The Inventory Count, its Count Items and the log of their status changes, with the views the Cycle Count screens read
+        and the fields it adds to InventoryItemVariance and ProductFacilityLocation</description>
+    <copyright>Copyright 2001-2026 The Apache Software Foundation</copyright>
+    <version>1.0</version>
+
+    <!-- ========================================================= -->
+    <!-- org.apache.ofbiz.product.inventory.count                   -->
+    <!-- ========================================================= -->
+
+    <entity entity-name="InventoryCount"
+            package-name="org.apache.ofbiz.product.inventory.count"
+            title="Inventory Count (Cycle Count Header)">
+        <field name="inventoryCountId" type="id"/>
+        <field name="countName" type="description"/>
+        <field name="facilityId" type="id"/>
+        <field name="statusId" type="id"/>
+        <field name="createdDate" type="date-time"/>
+        <field name="dueDate" type="date-time"/>
+        <field name="createdByUserLogin" type="id-vlong"/>
+        <prim-key field="inventoryCountId"/>
+        <relation type="one" fk-name="INV_CNT_FAC" rel-entity-name="Facility">
+            <key-map field-name="facilityId"/>
+        </relation>
+        <relation type="one" fk-name="INV_CNT_STTS" rel-entity-name="StatusItem">
+            <key-map field-name="statusId"/>
+        </relation>
+        <relation type="one" fk-name="INV_CNT_CRTD_UL" title="CreatedBy" rel-entity-name="UserLogin">
+            <key-map field-name="createdByUserLogin" rel-field-name="userLoginId"/>
+        </relation>
+        <index name="INV_CNT_CRTD_IDX">
+            <index-field name="createdDate"/>
+        </index>
+        <index name="INV_CNT_FAC_STTS_IDX">
+            <index-field name="facilityId"/>
+            <index-field name="statusId"/>
+        </index>
+    </entity>
+
+    <entity entity-name="InventoryCountItem"
+            package-name="org.apache.ofbiz.product.inventory.count"
+            title="Inventory Count Item">
+        <field name="inventoryCountId" type="id"/>
+        <field name="itemSeqId" type="id"/>
+        <field name="statusId" type="id"/>
+        <field name="locationSeqId" type="id"/>
+        <field name="productId" type="id"/>
+        <field name="productIdentifier" type="description"/>
+        <field name="inventoryItemId" type="id"/>
+        <field name="quantity" type="fixed-point"/>
+        <field name="systemQuantityOnHand" type="fixed-point"/>
+        <field name="countedByUserLogin" type="id-vlong"/>
+        <field name="createdDate" type="date-time"/>
+        <field name="createdByUserLogin" type="id-vlong"/>
+        <field name="parentItemSeqId" type="id"/>
+        <field name="physicalInventoryId" type="id"/>
+        <field name="comments" type="comment"/>
+        <prim-key field="inventoryCountId"/>
+        <prim-key field="itemSeqId"/>
+        <relation type="one" fk-name="INV_CNTI_CNT" rel-entity-name="InventoryCount">
+            <key-map field-name="inventoryCountId"/>
+        </relation>
+        <relation type="one" fk-name="INV_CNTI_STTS" rel-entity-name="StatusItem">
+            <key-map field-name="statusId"/>
+        </relation>
+        <relation type="one" fk-name="INV_CNTI_PROD" rel-entity-name="Product">
+            <key-map field-name="productId"/>
+        </relation>
+        <relation type="one" fk-name="INV_CNTI_INVITM" rel-entity-name="InventoryItem">
+            <key-map field-name="inventoryItemId"/>
+        </relation>
+        <relation type="one" fk-name="INV_CNTI_CNTBY_UL" title="CountedBy" rel-entity-name="UserLogin">
+            <key-map field-name="countedByUserLogin" rel-field-name="userLoginId"/>
+        </relation>
+        <relation type="one" fk-name="INV_CNTI_CRTD_UL" title="CreatedBy" rel-entity-name="UserLogin">
+            <key-map field-name="createdByUserLogin" rel-field-name="userLoginId"/>
+        </relation>
+        <relation type="one" fk-name="INV_CNTI_PARENT" title="Parent" rel-entity-name="InventoryCountItem">
+            <key-map field-name="inventoryCountId"/>
+            <key-map field-name="parentItemSeqId" rel-field-name="itemSeqId"/>
+        </relation>
+        <relation type="one" fk-name="INV_CNTI_PHYINV" rel-entity-name="PhysicalInventory">
+            <key-map field-name="physicalInventoryId"/>
+        </relation>
+        <index name="INV_CNTI_ITEM_IDX">
+            <index-field name="inventoryItemId"/>
+        </index>
+    </entity>
+
+    <entity entity-name="InventoryCountStatus"
+            package-name="org.apache.ofbiz.product.inventory.count"
+            title="Inventory Count Status (Audit Log)">
+        <field name="countStatusId" type="id"/>
+        <field name="statusId" type="id"/>
+        <field name="inventoryCountId" type="id"/>
+        <field name="itemSeqId" type="id"/>
+        <field name="statusDate" type="date-time"/>
+        <field name="changeByUserLoginId" type="id-vlong"/>
+        <field name="changeReason" type="description"/>
+        <prim-key field="countStatusId"/>
+        <relation type="one" fk-name="INV_CNTS_STTS" rel-entity-name="StatusItem">
+            <key-map field-name="statusId"/>
+        </relation>
+        <relation type="one" fk-name="INV_CNTS_CNT" rel-entity-name="InventoryCount">
+            <key-map field-name="inventoryCountId"/>
+        </relation>
+        <relation type="one" fk-name="INV_CNTS_CNTI" rel-entity-name="InventoryCountItem">
+            <key-map field-name="inventoryCountId"/>
+            <key-map field-name="itemSeqId"/>
+        </relation>
+        <relation type="one" fk-name="INV_CNTS_UL" title="ChangeBy" rel-entity-name="UserLogin">
+            <key-map field-name="changeByUserLoginId" rel-field-name="userLoginId"/>
+        </relation>
+        <index name="INV_CNTS_CNT_IDX">
+            <index-field name="inventoryCountId"/>
+            <index-field name="itemSeqId"/>
+        </index>
+    </entity>
+
+    <view-entity entity-name="InventoryCountItemStatusCount"
+            package-name="org.apache.ofbiz.product.inventory.count"
+            title="Number of Count Items of an Inventory Count in each status">
+        <member-entity entity-alias="ICI" entity-name="InventoryCountItem"/>
+        <alias entity-alias="ICI" name="inventoryCountId" group-by="true"/>
+        <alias entity-alias="ICI" name="statusId" group-by="true"/>
+        <alias entity-alias="ICI" name="itemCount" field="itemSeqId" function="count"/>
+    </view-entity>
+
+    <view-entity entity-name="InventoryCountItemAndCount"
+            package-name="org.apache.ofbiz.product.inventory.count"
+            title="Inventory Count Item with its Inventory Count">
+        <member-entity entity-alias="ICI" entity-name="InventoryCountItem"/>
+        <member-entity entity-alias="IC" entity-name="InventoryCount"/>
+        <alias-all entity-alias="ICI"/>
+        <alias entity-alias="IC" name="facilityId"/>
+        <alias entity-alias="IC" name="countName"/>
+        <alias entity-alias="IC" name="countStatusId" field="statusId"/>
+        <alias entity-alias="IC" name="dueDate"/>
+        <view-link entity-alias="ICI" rel-entity-alias="IC">
+            <key-map field-name="inventoryCountId"/>
+        </view-link>
+    </view-entity>
+
+    <!-- ========================================================= -->
+    <!-- Extensions of existing entities                            -->
+    <!-- ========================================================= -->
+    <!-- Both entities are defined by the datamodel component, a component of its own, and this one adds the fields it needs
+         through extend-entity, the mechanism OFBiz provides for that. InventoryItemVariance carries the link back to the count
+         item and the user behind an adjustment of an accepted count; ProductFacilityLocation carries the date the product was
+         last counted at the location. -->
+
+    <extend-entity entity-name="InventoryItemVariance">
+        <field name="inventoryCountId" type="id"/>
+        <field name="countItemSeqId" type="id"/>
+        <field name="changeByUserLoginId" type="id-vlong"/>
+        <relation type="one" fk-name="INV_IVAR_CNT" rel-entity-name="InventoryCount">
+            <key-map field-name="inventoryCountId"/>
+        </relation>
+        <relation type="one" fk-name="INV_IVAR_CNTI" rel-entity-name="InventoryCountItem">
+            <key-map field-name="inventoryCountId"/>
+            <key-map field-name="countItemSeqId" rel-field-name="itemSeqId"/>
+        </relation>
+        <relation type="one" fk-name="INV_IVAR_UL" title="ChangeBy" rel-entity-name="UserLogin">
+            <key-map field-name="changeByUserLoginId" rel-field-name="userLoginId"/>
+        </relation>
+    </extend-entity>
+
+    <extend-entity entity-name="ProductFacilityLocation">
+        <field name="lastCountDate" type="date-time"/>
+    </extend-entity>
+</entitymodel>
