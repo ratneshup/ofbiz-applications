@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+
+<screens xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://ofbiz.apache.org/Widget-Screen" xsi:schemaLocation="http://ofbiz.apache.org/Widget-Screen http://ofbiz.apache.org/dtds/widget-screen.xsd">
+
+    <screen name="CommonCycleCountDecorator">
+        <section>
+            <actions>
+                <!-- The variance colours of the grids; the file is served from the Facility webapp's static folder. -->
+                <set field="layoutSettings.styleSheets[]" value="/facility/static/cyclecount.css" global="true"/>
+            </actions>
+            <widgets>
+                <decorator-screen name="main-decorator" location="${parameters.mainDecoratorLocation}">
+                    <decorator-section name="pre-body">
+                        <section>
+                            <condition>
+                                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                            </condition>
+                            <widgets>
+                                <include-menu name="CycleCountTabBar" location="component://product/widget/facility/CycleCountMenus.xml"/>
+                                <section>
+                                    <condition>
+                                        <not><if-empty field="cycleCountDetailMenu"/></not>
+                                    </condition>
+                                    <widgets>
+                                        <include-menu name="CycleCountDetailTabBar" location="component://product/widget/facility/CycleCountMenus.xml"/>
+                                    </widgets>
+                                </section>
+                            </widgets>
+                        </section>
+                    </decorator-section>
+                    <decorator-section name="body">
+                        <section>
+                            <condition>
+                                <if-has-permission permission="CYCLECOUNT" action="${cycleCountAction}"/>
+                            </condition>
+                            <widgets>
+                                <decorator-section-include name="body"/>
+                            </widgets>
+                            <fail-widgets>
+                                <label style="h3">${uiLabelMap.ProductCycleCountManagerPermissionError}</label>
+                            </fail-widgets>
+                        </section>
+                    </decorator-section>
+                </decorator-screen>
+            </widgets>
+        </section>
+    </screen>
+
+    <!-- What an unauthorized user sees in place of a page. Each page checks the permission before its data scripts run, so
+         nothing is queried for a user who may not see it. -->
+    <screen name="CycleCountPermissionDenied">
+        <section>
+            <actions>
+                <set field="titleProperty" value="ProductInventoryCycleCount"/>
+                <set field="headerItem" value="inventoryCycleCount"/>
+                <set field="cycleCountAction" value="_ADMIN"/>
+            </actions>
+            <widgets>
+                <decorator-screen name="CommonCycleCountDecorator">
+                    <decorator-section name="body"/>
+                </decorator-screen>
+            </widgets>
+        </section>
+    </screen>
+
+    <screen name="FindInventoryCycleCount">
+        <section>
+            <condition>
+                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+            </condition>
+            <actions>
+                <set field="titleProperty" value="ProductInventoryCycleCount"/>
+                <set field="headerItem" value="inventoryCycleCount"/>
+                <set field="cycleCountAction" value="_ADMIN"/>
+                <set field="viewIndex" from-field="parameters.VIEW_INDEX" type="Integer" default-value="0"/>
+                <set field="viewSizeDefaultValue" value="${groovy: modelTheme.getDefaultViewSize()}" type="Integer"/>
+                <set field="viewSize" from-field="parameters.VIEW_SIZE" type="Integer" default-value="${viewSizeDefaultValue}"/>
+                <script location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/FindInventoryCycleCount.groovy"/>
+            </actions>
+            <widgets>
+                <decorator-screen name="CommonCycleCountDecorator">
+                    <decorator-section name="body">
+                        <decorator-screen name="FindScreenDecorator" location="component://common/widget/CommonScreens.xml">
+                            <decorator-section name="search-options">
+                                <include-form name="FindInventoryCycleCountParams" location="component://product/widget/facility/CycleCountForms.xml"/>
+                            </decorator-section>
+                            <decorator-section name="search-results">
+                                <include-grid name="ListInventoryCycleCountItems" location="component://product/widget/facility/CycleCountForms.xml"/>
+                            </decorator-section>
+                        </decorator-screen>
+                    </decorator-section>
+                </decorator-screen>
+            </widgets>
+            <fail-widgets>
+                <include-screen name="CycleCountPermissionDenied"/>
+            </fail-widgets>
+        </section>
+    </screen>
+    <screen name="CreateInventoryCount">
+        <section>
+            <condition>
+                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+            </condition>
+            <actions>
+                <set field="titleProperty" value="ProductCycleCountCreate"/>
+                <set field="headerItem" value="inventoryCycleCount"/>
+                <set field="tabButtonItem" value="CreateCycleCount"/>
+                <set field="cycleCountAction" value="_ADMIN"/>
+                <!-- Pre-fill the due date (end of today): the date widget only fills its real value when a date is picked,
+                     so a blank field made the form post no due date at all. -->
+                <set field="parameters.dueDate" from-field="parameters.dueDate" default-value="${groovy: String.format('%tF 23:59:00.000', nowTimestamp)}"/>
+            </actions>
+            <widgets>
+                <decorator-screen name="CommonCycleCountDecorator">
+                    <decorator-section name="body">
+                        <screenlet title="${uiLabelMap.ProductCycleCountCreate}">
+                            <include-form name="CreateInventoryCountParams" location="component://product/widget/facility/CycleCountForms.xml"/>
+                        </screenlet>
+                    </decorator-section>
+                </decorator-screen>
+            </widgets>
+            <fail-widgets>
+                <include-screen name="CycleCountPermissionDenied"/>
+            </fail-widgets>
+        </section>
+    </screen>
+
+    <screen name="ViewInventoryCount">
+        <section>
+            <condition>
+                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+            </condition>
+            <actions>
+                <set field="titleProperty" value="ProductManageCount"/>
+                <set field="headerItem" value="inventoryCycleCount"/>
+                <set field="cycleCountDetailMenu" value="Y"/>
+                <set field="subTabButtonItem" value="ManageCount"/>
+                <set field="cycleCountAction" value="_ADMIN"/>
+                <script location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/ViewInventoryCount.groovy"/>
+            </actions>
+            <widgets>
+                <decorator-screen name="CommonCycleCountDecorator">
+                    <decorator-section name="body">
+                        <section>
+                            <condition>
+                                <not><if-empty field="inventoryCount"/></not>
+                            </condition>
+                            <widgets>
+                                <include-menu name="CycleCountActionBar" location="component://product/widget/facility/CycleCountMenus.xml"/>
+                                <screenlet title="${uiLabelMap.ProductCycleCountDetails}">
+                                    <include-form name="ViewInventoryCountDetails" location="component://product/widget/facility/CycleCountForms.xml"/>
+                                </screenlet>
+                                <screenlet title="${uiLabelMap.ProductCycleCountItems}">
+                                    <section>
+                                        <condition>
+                                            <if-compare field="canCancelItems" operator="equals" value="true" type="Boolean"/>
+                                        </condition>
+                                        <widgets>
+                                            <include-form name="ListCancellableInventoryCountItems" location="component://product/widget/facility/CycleCountForms.xml"/>
+                                        </widgets>
+                                        <fail-widgets>
+                                            <include-grid name="ListInventoryCountItems" location="component://product/widget/facility/CycleCountForms.xml"/>
+                                        </fail-widgets>
+                                    </section>
+                                </screenlet>
+                                <screenlet title="${uiLabelMap.ProductCycleCountSubmittedCounts}">
+                                    <section>
+                                        <condition>
+                                            <if-compare field="countOpen" operator="equals" value="true" type="Boolean"/>
+                                        </condition>
+                                        <widgets>
+                                            <include-form name="UploadInventoryCountCsv" location="component://product/widget/facility/CycleCountForms.xml"/>
+                                        </widgets>
+                                        <fail-widgets>
+                                            <label>${uiLabelMap.ProductCycleCountUploadClosed}</label>
+                                        </fail-widgets>
+                                    </section>
+                                    <section>
+                                        <condition>
+                                            <not><if-empty field="importSummaryText"/></not>
+                                        </condition>
+                                        <widgets>
+                                            <label style="h3">${importSummaryText}</label>
+                                            <section>
+                                                <condition>
+                                                    <not><if-empty field="importSkippedRows"/></not>
+                                                </condition>
+                                                <widgets>
+                                                    <include-grid name="ListInventoryCountImportSkipped" location="component://product/widget/facility/CycleCountForms.xml"/>
+                                                </widgets>
+                                            </section>
+                                        </widgets>
+                                    </section>
+                                </screenlet>
+                            </widgets>
+                            <fail-widgets>
+                                <label style="h3">${uiLabelMap.ProductCycleCountNotFound}</label>
+                            </fail-widgets>
+                        </section>
+                    </decorator-section>
+                </decorator-screen>
+            </widgets>
+            <fail-widgets>
+                <include-screen name="CycleCountPermissionDenied"/>
+            </fail-widgets>
+        </section>
+    </screen>
+
+    <screen name="EditInventoryCountItemQuantity">
+        <section>
+            <condition>
+                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+            </condition>
+            <actions>
+                <set field="titleProperty" value="ProductCycleCountEditQuantity"/>
+                <set field="headerItem" value="inventoryCycleCount"/>
+                <set field="cycleCountDetailMenu" value="Y"/>
+                <set field="subTabButtonItem" value="ManageCount"/>
+                <set field="cycleCountAction" value="_ADMIN"/>
+                <set field="itemSeqId" from-field="parameters.itemSeqId"/>
+                <entity-one entity-name="InventoryCount" value-field="inventoryCount"/>
+                <entity-one entity-name="InventoryCountItem" value-field="inventoryCountItem"/>
+            </actions>
+            <widgets>
+                <decorator-screen name="CommonCycleCountDecorator">
+                    <decorator-section name="body">
+                        <section>
+                            <condition>
+                                <and>
+                                    <not><if-empty field="inventoryCount"/></not>
+                                    <not><if-empty field="inventoryCountItem"/></not>
+                                </and>
+                            </condition>
+                            <widgets>
+                                <screenlet title="${uiLabelMap.ProductCycleCountEditQuantityOf}">
+                                    <include-form name="EditInventoryCountItemQuantityForm" location="component://product/widget/facility/CycleCountForms.xml"/>
+                                </screenlet>
+                            </widgets>
+                            <fail-widgets>
+                                <label style="h3" text="${uiLabelMap.ProductCycleCountNotFound}"/>
+                            </fail-widgets>
+                        </section>
+                    </decorator-section>
+                </decorator-screen>
+            </widgets>
+            <fail-widgets>
+                <include-screen name="CycleCountPermissionDenied"/>
+            </fail-widgets>
+        </section>
+    </screen>
+    <screen name="AddInventoryCountItems">
+        <section>
+            <condition>
+                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+            </condition>
+            <actions>
+                <set field="titleProperty" value="ProductCycleCountAddItems"/>
+                <set field="headerItem" value="inventoryCycleCount"/>
+                <set field="cycleCountDetailMenu" value="Y"/>
+                <set field="subTabButtonItem" value="AddItems"/>
+                <set field="cycleCountAction" value="_ADMIN"/>
+                <set field="viewIndex" from-field="parameters.VIEW_INDEX" type="Integer" default-value="0"/>
+                <set field="viewSizeDefaultValue" value="${groovy: modelTheme.getDefaultViewSize()}" type="Integer"/>
+                <set field="viewSize" from-field="parameters.VIEW_SIZE" type="Integer" default-value="${viewSizeDefaultValue}"/>
+                <script location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/FindInventoryCountCandidates.groovy"/>
+            </actions>
+            <widgets>
+                <decorator-screen name="CommonCycleCountDecorator">
+                    <decorator-section name="body">
+                        <section>
+                            <condition>
+                                <not><if-empty field="inventoryCount"/></not>
+                            </condition>
+                            <widgets>
+                                <section>
+                                    <condition>
+                                        <if-compare field="addingOpen" operator="not-equals" value="Y"/>
+                                    </condition>
+                                    <widgets>
+                                        <label style="h3" text="${uiLabelMap.ProductCycleCountItemsOnlyInDraft}"/>
+                                    </widgets>
+                                    <fail-widgets>
+                                        <screenlet title="${uiLabelMap.ProductCycleCountAddItemsTo} ${inventoryCount.inventoryCountId}">
+                                            <include-form name="FindCountCandidatesParams" location="component://product/widget/facility/CycleCountForms.xml"/>
+                                        </screenlet>
+                                        <section>
+                                            <condition>
+                                                <if-compare field="parameters.searched" operator="equals" value="Y"/>
+                                            </condition>
+                                            <widgets>
+                                                <screenlet title="${uiLabelMap.ProductCycleCountMatches}">
+                                                    <label text="${uiLabelMap.ProductCycleCountMatchesSummary}"/>
+                                                    <include-form name="ListCountCandidates" location="component://product/widget/facility/CycleCountForms.xml"/>
+                                                </screenlet>
+                                            </widgets>
+                                        </section>
+                                    </fail-widgets>
+                                </section>
+                            </widgets>
+                            <fail-widgets>
+                                <label style="h3" text="${uiLabelMap.ProductCycleCountNotFound}"/>
+                            </fail-widgets>
+                        </section>
+                    </decorator-section>
+                </decorator-screen>
+            </widgets>
+            <fail-widgets>
+                <include-screen name="CycleCountPermissionDenied"/>
+            </fail-widgets>
+        </section>
+    </screen>
+    <screen name="ReviewCycleCount">
+        <section>
+            <condition>
+                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+            </condition>
+            <actions>
+                <set field="titleProperty" value="ProductReviewCount"/>
+                <set field="headerItem" value="inventoryCycleCount"/>
+                <set field="tabButtonItem" value="ReviewCycleCount"/>
+                <set field="cycleCountAction" value="_ADMIN"/>
+                <set field="viewIndex" from-field="parameters.VIEW_INDEX" type="Integer" default-value="0"/>
+                <set field="viewSizeDefaultValue" value="${groovy: modelTheme.getDefaultViewSize()}" type="Integer"/>
+                <set field="viewSize" from-field="parameters.VIEW_SIZE" type="Integer" default-value="${viewSizeDefaultValue}"/>
+                <script location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/FindReviewItems.groovy"/>
+            </actions>
+            <widgets>
+                <decorator-screen name="CommonCycleCountDecorator">
+                    <decorator-section name="body">
+                        <decorator-screen name="FindScreenDecorator" location="component://common/widget/CommonScreens.xml">
+                            <decorator-section name="search-options">
+                                <include-form name="FindReviewItemsParams" location="component://product/widget/facility/CycleCountForms.xml"/>
+                            </decorator-section>
+                            <decorator-section name="search-results">
+                                <include-grid name="ListReviewItems" location="component://product/widget/facility/CycleCountForms.xml"/>
+                            </decorator-section>
+                        </decorator-screen>
+                    </decorator-section>
+                </decorator-screen>
+            </widgets>
+            <fail-widgets>
+                <include-screen name="CycleCountPermissionDenied"/>
+            </fail-widgets>
+        </section>
+    </screen>
+</screens>

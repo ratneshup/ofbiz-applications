@@ -406,6 +406,189 @@ under the License.
         <response name="success" type="view" value="EditInventoryItemLabelTypes"/>
         <response name="error" type="view" value="EditInventoryItemLabelTypes"/>
     </request-map>
+    <!-- Inventory Cycle Count -->
+    <request-map uri="CreateInventoryCount">
+        <security https="true" auth="true"/>
+        <response name="success" type="view" value="CreateInventoryCount"/>
+    </request-map>
+    <request-map uri="createCycleCount">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="createInventoryCount"/>
+        <response name="success" type="request-redirect" value="AddInventoryCountItems">
+            <redirect-parameter name="inventoryCountId"/>
+        </response>
+        <!-- Redirect instead of rendering the form here: a view rendered at this POST-only address would call the service
+             with no parameters again whenever the address is requested a second time (reload, revisit, restored tab). -->
+        <response name="error" type="request-redirect" value="CreateInventoryCount">
+            <redirect-parameter name="countName"/>
+            <redirect-parameter name="facilityId"/>
+            <redirect-parameter name="dueDate"/>
+        </response>
+    </request-map>
+    <request-map uri="AddInventoryCountItems">
+        <security https="true" auth="true"/>
+        <response name="success" type="view" value="AddInventoryCountItems"/>
+    </request-map>
+    <request-map uri="addInventoryCountItems">
+        <security https="true" auth="true"/>
+        <event type="service-multi" path="" invoke="addInventoryCountItem"/>
+        <response name="success" type="request-redirect" value="ViewInventoryCount">
+            <redirect-parameter name="inventoryCountId"/>
+        </response>
+        <response name="error" type="request-redirect" value="AddInventoryCountItems">
+            <redirect-parameter name="inventoryCountId"/>
+        </response>
+    </request-map>
+    <request-map uri="ExportInventoryCountCsv">
+        <security https="true" auth="true"/>
+        <event type="groovy" path="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountEvents.groovy"
+               invoke="exportInventoryCountCsv"/>
+        <response name="success" type="none"/>
+        <response name="error" type="request-redirect" value="ViewInventoryCount">
+            <redirect-parameter name="inventoryCountId"/>
+        </response>
+    </request-map>
+    <request-map uri="ImportInventoryCountCsv">
+        <security https="true" auth="true"/>
+        <event type="service" invoke="importInventoryCountCsv" path=""/>
+        <response name="success" type="view" value="ViewInventoryCount"/>
+        <response name="error" type="view" value="ViewInventoryCount"/>
+    </request-map>
+    <request-map uri="EditInventoryCountItemQuantity">
+        <security https="true" auth="true"/>
+        <response name="success" type="view" value="EditInventoryCountItemQuantity"/>
+    </request-map>
+    <request-map uri="updateInventoryCountItemQuantity">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="updateInventoryCountItemQuantity"/>
+        <response name="success" type="request-redirect" value="ViewInventoryCount">
+            <redirect-parameter name="inventoryCountId"/>
+        </response>
+        <response name="error" type="request-redirect" value="EditInventoryCountItemQuantity">
+            <redirect-parameter name="inventoryCountId"/>
+            <redirect-parameter name="itemSeqId"/>
+        </response>
+    </request-map>
+    <request-map uri="cancelInventoryCountItems">
+        <security https="true" auth="true"/>
+        <event type="service-multi" path="" invoke="cancelInventoryCountItem"/>
+        <response name="success" type="request-redirect" value="ViewInventoryCount">
+            <redirect-parameter name="inventoryCountId"/>
+        </response>
+        <response name="error" type="request-redirect" value="ViewInventoryCount">
+            <redirect-parameter name="inventoryCountId"/>
+        </response>
+    </request-map>
+    <request-map uri="approveInventoryCount">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="approveInventoryCount"/>
+        <response name="success" type="request-redirect" value="ViewInventoryCount">
+            <redirect-parameter name="inventoryCountId"/>
+        </response>
+        <response name="error" type="request-redirect" value="ViewInventoryCount">
+            <redirect-parameter name="inventoryCountId"/>
+        </response>
+    </request-map>
+    <request-map uri="cancelInventoryCount">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="cancelInventoryCount"/>
+        <response name="success" type="request-redirect" value="ViewInventoryCount">
+            <redirect-parameter name="inventoryCountId"/>
+        </response>
+        <response name="error" type="request-redirect" value="ViewInventoryCount">
+            <redirect-parameter name="inventoryCountId"/>
+        </response>
+    </request-map>
+    <request-map uri="completeInventoryCount">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="completeInventoryCount"/>
+        <response name="success" type="request-redirect" value="ViewInventoryCount">
+            <redirect-parameter name="inventoryCountId"/>
+        </response>
+        <response name="error" type="request-redirect" value="ViewInventoryCount">
+            <redirect-parameter name="inventoryCountId"/>
+        </response>
+    </request-map>
+    <request-map uri="ViewInventoryCount">
+        <security https="true" auth="true"/>
+        <response name="success" type="view" value="ViewInventoryCount"/>
+    </request-map>
+    <request-map uri="acceptInventoryCountItem">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="acceptInventoryCountItem"/>
+        <response name="success" type="request-redirect" value="ReviewCycleCount">
+            <redirect-parameter name="searched"/>
+            <redirect-parameter name="itemStatusId"/>
+            <redirect-parameter name="reviewInventoryCountId"/>
+            <redirect-parameter name="reviewFacilityId"/>
+            <redirect-parameter name="reviewProductId"/>
+            <redirect-parameter name="reviewLocationSeqId"/>
+            <redirect-parameter name="reviewCountedBy"/>
+        </response>
+        <response name="error" type="request-redirect" value="ReviewCycleCount">
+            <redirect-parameter name="searched"/>
+            <redirect-parameter name="itemStatusId"/>
+            <redirect-parameter name="reviewInventoryCountId"/>
+            <redirect-parameter name="reviewFacilityId"/>
+            <redirect-parameter name="reviewProductId"/>
+            <redirect-parameter name="reviewLocationSeqId"/>
+            <redirect-parameter name="reviewCountedBy"/>
+        </response>
+    </request-map>
+    <request-map uri="rejectInventoryCountItem">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="rejectInventoryCountItem"/>
+        <response name="success" type="request-redirect" value="ReviewCycleCount">
+            <redirect-parameter name="searched"/>
+            <redirect-parameter name="itemStatusId"/>
+            <redirect-parameter name="reviewInventoryCountId"/>
+            <redirect-parameter name="reviewFacilityId"/>
+            <redirect-parameter name="reviewProductId"/>
+            <redirect-parameter name="reviewLocationSeqId"/>
+            <redirect-parameter name="reviewCountedBy"/>
+        </response>
+        <response name="error" type="request-redirect" value="ReviewCycleCount">
+            <redirect-parameter name="searched"/>
+            <redirect-parameter name="itemStatusId"/>
+            <redirect-parameter name="reviewInventoryCountId"/>
+            <redirect-parameter name="reviewFacilityId"/>
+            <redirect-parameter name="reviewProductId"/>
+            <redirect-parameter name="reviewLocationSeqId"/>
+            <redirect-parameter name="reviewCountedBy"/>
+        </response>
+    </request-map>
+    <request-map uri="recountInventoryCountItem">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="recountInventoryCountItem"/>
+        <response name="success" type="request-redirect" value="ReviewCycleCount">
+            <redirect-parameter name="searched"/>
+            <redirect-parameter name="itemStatusId"/>
+            <redirect-parameter name="reviewInventoryCountId"/>
+            <redirect-parameter name="reviewFacilityId"/>
+            <redirect-parameter name="reviewProductId"/>
+            <redirect-parameter name="reviewLocationSeqId"/>
+            <redirect-parameter name="reviewCountedBy"/>
+        </response>
+        <response name="error" type="request-redirect" value="ReviewCycleCount">
+            <redirect-parameter name="searched"/>
+            <redirect-parameter name="itemStatusId"/>
+            <redirect-parameter name="reviewInventoryCountId"/>
+            <redirect-parameter name="reviewFacilityId"/>
+            <redirect-parameter name="reviewProductId"/>
+            <redirect-parameter name="reviewLocationSeqId"/>
+            <redirect-parameter name="reviewCountedBy"/>
+        </response>
+    </request-map>
+    <request-map uri="ReviewCycleCount">
+        <security https="true" auth="true"/>
+        <response name="success" type="view" value="ReviewCycleCount"/>
+    </request-map>
+    <request-map uri="FindInventoryCycleCount">
+        <security https="true" auth="true"/>
+        <response name="success" type="view" value="FindInventoryCycleCount"/>
+    </request-map>
+    <!-- End of Inventory Cycle Count -->
+
     <request-map uri="FindInventoryItemLabels">
         <security https="true" auth="true"/>
         <response name="success" type="view" value="FindInventoryItemLabels"/>
@@ -1286,6 +1469,12 @@ under the License.
     <view-map name="EditFacilityGroupRoles" type="screen" page="component://product/widget/facility/FacilityGroupScreens.xml#EditFacilityGroupRoles"/>
 
     <view-map name="EditInventoryItemLabelTypes" type="screen" page="component://product/widget/facility/InventoryItemLabelScreens.xml#EditInventoryItemLabelTypes"/>
+    <view-map name="CreateInventoryCount" type="screen" page="component://product/widget/facility/CycleCountScreens.xml#CreateInventoryCount"/>
+    <view-map name="AddInventoryCountItems" type="screen" page="component://product/widget/facility/CycleCountScreens.xml#AddInventoryCountItems"/>
+    <view-map name="EditInventoryCountItemQuantity" type="screen" page="component://product/widget/facility/CycleCountScreens.xml#EditInventoryCountItemQuantity"/>
+    <view-map name="ViewInventoryCount" type="screen" page="component://product/widget/facility/CycleCountScreens.xml#ViewInventoryCount"/>
+    <view-map name="ReviewCycleCount" type="screen" page="component://product/widget/facility/CycleCountScreens.xml#ReviewCycleCount"/>
+    <view-map name="FindInventoryCycleCount" type="screen" page="component://product/widget/facility/CycleCountScreens.xml#FindInventoryCycleCount"/>
     <view-map name="FindInventoryItemLabels" type="screen" page="component://product/widget/facility/InventoryItemLabelScreens.xml#FindInventoryItemLabels"/>
     <view-map name="EditInventoryItemLabel" type="screen" page="component://product/widget/facility/InventoryItemLabelScreens.xml#EditInventoryItemLabel"/>
     <view-map name="EditInventoryItemLabelAppls" type="screen" page="component://product/widget/facility/InventoryItemLabelScreens.xml#EditInventoryItemLabelAppls"/>

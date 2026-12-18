@@ -6411,6 +6411,369 @@
         <value xml:lang="zh">必须有库存场所标识</value>
     </property>
 
+    <property key="ProductCycleCountAccept">
+        <value xml:lang="en">Accept</value>
+    </property>
+    <property key="ProductCycleCountAcceptNoStockPermission">
+        <value xml:lang="en">User ${userLoginId} cannot accept count item ${itemSeqId}: posting its adjustment needs a Facility or Catalog create permission.</value>
+    </property>
+    <property key="ProductCycleCountAcceptWouldGoNegative">
+        <value xml:lang="en">Count item ${itemSeqId} cannot be accepted: its variance of ${variance} would take the on-hand quantity of ${onHand} below zero. Reject it or ask for a recount.</value>
+    </property>
+    <property key="ProductCycleCountAccepted">
+        <value xml:lang="en">Count item ${itemSeqId} of Inventory Count ${inventoryCountId} was accepted; the on-hand quantity changed by ${quantityOnHandVar}.</value>
+    </property>
+    <property key="ProductCycleCountAcceptorPartyMissing">
+        <value xml:lang="en">User ${userLoginId} has no party, which is needed to record the adjustment.</value>
+    </property>
+    <property key="ProductCycleCountAddItems">
+        <value xml:lang="en">Add Items</value>
+    </property>
+    <property key="ProductCycleCountAddItemsTo">
+        <value xml:lang="en">Add items to Cycle Count</value>
+    </property>
+    <property key="ProductCycleCountAddSelected">
+        <value xml:lang="en">Add Selected</value>
+    </property>
+    <property key="ProductCycleCountApprove">
+        <value xml:lang="en">Approve Count</value>
+    </property>
+    <property key="ProductCycleCountApproved">
+        <value xml:lang="en">Inventory Count ${inventoryCountId} was approved; its ${itemCount} item(s) are now open for counting.</value>
+    </property>
+    <property key="ProductCycleCountAutoAdvanceReason">
+        <value xml:lang="en">Auto-advance: no item remains pre-review</value>
+    </property>
+    <property key="ProductCycleCountAutoCompleteReason">
+        <value xml:lang="en">Auto-completed: zero variance</value>
+    </property>
+    <property key="ProductCycleCountAutoCompleted">
+        <value xml:lang="en">Count item ${itemSeqId} of Inventory Count ${inventoryCountId} matches the ${systemQuantity} on hand and was completed.</value>
+    </property>
+    <property key="ProductCycleCountAwaitingDecision">
+        <value xml:lang="en">Submitted (awaiting decision)</value>
+    </property>
+    <property key="ProductCycleCountCancel">
+        <value xml:lang="en">Cancel Count</value>
+    </property>
+    <property key="ProductCycleCountCancelItems">
+        <value xml:lang="en">Cancel Selected</value>
+    </property>
+    <property key="ProductCycleCountCancelled">
+        <value xml:lang="en">Inventory Count ${inventoryCountId} was cancelled; ${cancelled} item(s) were cancelled with it.</value>
+    </property>
+    <property key="ProductCycleCountClosed">
+        <value xml:lang="en">Inventory Count ${inventoryCountId} is ${statusId}: its items can no longer be recounted.</value>
+    </property>
+    <property key="ProductCycleCountComplete">
+        <value xml:lang="en">Complete Count</value>
+    </property>
+    <property key="ProductCycleCountCompleted">
+        <value xml:lang="en">Inventory Count ${inventoryCountId} is completed; it holds ${itemCount} item(s).</value>
+    </property>
+    <property key="ProductCycleCountConfirmAccept">
+        <value xml:lang="en">Accept this count? The inventory will be adjusted to the counted quantity.</value>
+    </property>
+    <property key="ProductCycleCountConfirmApprove">
+        <value xml:lang="en">Approve this count? Its items open for counting and no more items can be added.</value>
+    </property>
+    <property key="ProductCycleCountConfirmCancel">
+        <value xml:lang="en">Cancel this count? All of its items that are not finished are cancelled and any inventory being counted is released. This cannot be undone.</value>
+    </property>
+    <property key="ProductCycleCountConfirmCancelItems">
+        <value xml:lang="en">Cancel the selected items? They are no longer counted, and their inventory can be added to another count.</value>
+    </property>
+    <property key="ProductCycleCountConfirmComplete">
+        <value xml:lang="en">Complete this count? Every item has an outcome, and the count will be closed.</value>
+    </property>
+    <property key="ProductCycleCountConfirmRecount">
+        <value xml:lang="en">Request a recount of this item? A new count item is created for the same worker.</value>
+    </property>
+    <property key="ProductCycleCountConfirmReject">
+        <value xml:lang="en">Reject this count? No inventory adjustment will be made.</value>
+    </property>
+    <property key="ProductCycleCountCountedBy">
+        <value xml:lang="en">Counted By</value>
+    </property>
+    <property key="ProductCycleCountCountedQty">
+        <value xml:lang="en">Counted Qty</value>
+    </property>
+    <property key="ProductCycleCountCreate">
+        <value xml:lang="en">Create Cycle Count</value>
+    </property>
+    <property key="ProductCycleCountCsvFile">
+        <value xml:lang="en">Counted CSV file</value>
+    </property>
+    <property key="ProductCycleCountCsvIsSpreadsheet">
+        <value xml:lang="en">This file is a spreadsheet document (for example a Numbers, Excel or zip file) saved with a .csv name, not a CSV. Export it as CSV first: in Numbers use File &gt; Export To &gt; CSV, in Excel use File &gt; Save As &gt; CSV.</value>
+    </property>
+    <property key="ProductCycleCountCsvMissingColumn">
+        <value xml:lang="en">The file has no ${column} column.</value>
+    </property>
+    <property key="ProductCycleCountCsvNoRows">
+        <value xml:lang="en">The file has no data rows.</value>
+    </property>
+    <property key="ProductCycleCountCsvNotText">
+        <value xml:lang="en">This file is not a text CSV file.</value>
+    </property>
+    <property key="ProductCycleCountCsvRow">
+        <value xml:lang="en">Row</value>
+    </property>
+    <property key="ProductCycleCountCsvTooManyRows">
+        <value xml:lang="en">The file has more than ${maxRows} rows.</value>
+    </property>
+    <property key="ProductCycleCountCsvUnreadable">
+        <value xml:lang="en">The file could not be read as a CSV: ${detail}</value>
+    </property>
+    <property key="ProductCycleCountDetails">
+        <value xml:lang="en">Cycle Count Details</value>
+    </property>
+    <property key="ProductCycleCountDueDate">
+        <value xml:lang="en">Due Date</value>
+    </property>
+    <property key="ProductCycleCountReceivedFrom">
+        <value xml:lang="en">Received From</value>
+    </property>
+    <property key="ProductCycleCountReceivedThru">
+        <value xml:lang="en">Received Through</value>
+    </property>
+    <property key="ProductCycleCountDueFrom">
+        <value xml:lang="en">Due From</value>
+    </property>
+    <property key="ProductCycleCountDueThru">
+        <value xml:lang="en">Due Through</value>
+    </property>
+    <property key="ProductCycleCountFileTooLarge">
+        <value xml:lang="en">The file is too large: the limit is 5 MB.</value>
+    </property>
+    <property key="ProductCycleCountHasOpenItems">
+        <value xml:lang="en">Inventory Count ${inventoryCountId} cannot be completed: ${openItems} item(s) still have no outcome.</value>
+    </property>
+    <property key="ProductCycleCountHeaderCreated">
+        <value xml:lang="en">Cycle Count ${inventoryCountId} was created. Add the inventory to count next.</value>
+    </property>
+    <property key="ProductCycleCountId">
+        <value xml:lang="en">Cycle Count ID</value>
+    </property>
+    <property key="ProductCycleCountImported">
+        <value xml:lang="en">${submitted} item(s) sent to review, ${completed} completed with no variance, ${skipped} skipped, ${blank} left blank.</value>
+    </property>
+    <property key="ProductCycleCountInvalidQuantity">
+        <value xml:lang="en">The counted quantity of count item ${itemSeqId} must be a number, zero or more.</value>
+    </property>
+    <property key="ProductCycleCountInvalidTransition">
+        <value xml:lang="en">The status cannot change from ${fromStatusId} to ${toStatusId}.</value>
+    </property>
+    <property key="ProductCycleCountInventoryNotInFacility">
+        <value xml:lang="en">Inventory item ${inventoryItemId} is not a non-serialized inventory item of the facility of this count.</value>
+    </property>
+    <property key="ProductCycleCountItem">
+        <value xml:lang="en">Item</value>
+    </property>
+    <property key="ProductCycleCountItemCancelled">
+        <value xml:lang="en">Count item ${itemSeqId} of Inventory Count ${inventoryCountId} was cancelled.</value>
+    </property>
+    <property key="ProductCycleCountItemNotCancellable">
+        <value xml:lang="en">Count item ${itemSeqId} is ${status}. Only an item that has not been submitted can be cancelled.</value>
+    </property>
+    <property key="ProductCycleCountEditQuantity">
+        <value xml:lang="en">Edit Quantity</value>
+    </property>
+    <property key="ProductCycleCountEditQuantityOf">
+        <value xml:lang="en">Edit the counted quantity of item ${itemSeqId}</value>
+    </property>
+    <property key="ProductCycleCountEditedMark">
+        <value xml:lang="en">(edited)</value>
+    </property>
+    <property key="ProductCycleCountNewQuantity">
+        <value xml:lang="en">New Counted Quantity</value>
+    </property>
+    <property key="ProductCycleCountQuantityReason">
+        <value xml:lang="en">Reason for the change</value>
+    </property>
+    <property key="ProductCycleCountQuantityReasonRequired">
+        <value xml:lang="en">A reason is required to change the counted quantity of item ${itemSeqId}.</value>
+    </property>
+    <property key="ProductCycleCountQuantityReasonTooLong">
+        <value xml:lang="en">The reason can have at most ${max} characters.</value>
+    </property>
+    <property key="ProductCycleCountQuantityNotEditable">
+        <value xml:lang="en">The counted quantity of item ${itemSeqId} can be changed only while the item is Submitted, but it is ${status}.</value>
+    </property>
+    <property key="ProductCycleCountQuantityUpdated">
+        <value xml:lang="en">The counted quantity of item ${itemSeqId} was changed from ${oldQuantity} to ${newQuantity}.</value>
+    </property>
+    <property key="ProductCycleCountQuantityChangeNote">
+        <value xml:lang="en">Counted quantity changed from ${oldQuantity} to ${newQuantity}: ${reason}</value>
+    </property>
+    <property key="ProductCycleCountItemNotFound">
+        <value xml:lang="en">Count item ${itemSeqId} of Inventory Count ${inventoryCountId} was not found.</value>
+    </property>
+    <property key="ProductCycleCountItemSubmittedReject">
+        <value xml:lang="en">Count item ${itemSeqId} has been submitted. Reject it instead of cancelling it.</value>
+    </property>
+    <property key="ProductCycleCountItems">
+        <value xml:lang="en">Count Items</value>
+    </property>
+    <property key="ProductCycleCountItemsOnlyInDraft">
+        <value xml:lang="en">Items can be added only while the Cycle Count has not been approved.</value>
+    </property>
+    <property key="ProductCycleCountContainerId">
+        <value xml:lang="en">Container ID</value>
+    </property>
+    <property key="ProductCycleCountManagerPermissionError">
+        <value xml:lang="en">You do not have permission to manage Inventory Cycle Counts (CYCLECOUNT_ADMIN required).</value>
+    </property>
+    <property key="ProductCycleCountMatches">
+        <value xml:lang="en">Matching inventory</value>
+    </property>
+    <property key="ProductCycleCountMatchesSummary">
+        <value xml:lang="en">${candidateItemsSize} item(s) found, ${usableCandidates} can be added.</value>
+    </property>
+    <property key="ProductCycleCountName">
+        <value xml:lang="en">Count Name</value>
+    </property>
+    <property key="ProductCycleCountNoFile">
+        <value xml:lang="en">Choose the CSV file to upload.</value>
+    </property>
+    <property key="ProductCycleCountNoItemsToApprove">
+        <value xml:lang="en">Inventory Count ${inventoryCountId} has no items to count, so there is nothing to approve. Items that were cancelled do not count.</value>
+    </property>
+    <property key="ProductCycleCountNoItemsToComplete">
+        <value xml:lang="en">Inventory Count ${inventoryCountId} is ${status} and has no items, so there is nothing to complete.</value>
+    </property>
+    <property key="ProductCycleCountNotAddable">
+        <value xml:lang="en">Why it cannot be added</value>
+    </property>
+    <property key="ProductCycleCountNotCancellable">
+        <value xml:lang="en">Inventory Count ${inventoryCountId} is ${status}: a count that is completed or cancelled cannot be cancelled.</value>
+    </property>
+    <property key="ProductCycleCountNotCompletable">
+        <value xml:lang="en">Inventory Count ${inventoryCountId} is ${status}: only a count in review can be completed.</value>
+    </property>
+    <property key="ProductCycleCountNotDraft">
+        <value xml:lang="en">Inventory Count ${inventoryCountId} is ${status}: only a draft count can be approved.</value>
+    </property>
+    <property key="ProductCycleCountNotFound">
+        <value xml:lang="en">The Cycle Count was not found.</value>
+    </property>
+    <property key="ProductCycleCountNotOpen">
+        <value xml:lang="en">Inventory Count ${inventoryCountId} is ${statusId}: this is possible only while it is approved or in review.</value>
+    </property>
+    <property key="ProductCycleCountNotRecountable">
+        <value xml:lang="en">Count item ${itemSeqId} is ${statusId}: only a submitted or rejected item can be recounted.</value>
+    </property>
+    <property key="ProductCycleCountNotSubmittable">
+        <value xml:lang="en">Count item ${itemSeqId} is ${statusId}: only an assigned or in-progress item can be submitted.</value>
+    </property>
+    <property key="ProductCycleCountNotSubmitted">
+        <value xml:lang="en">Count item ${itemSeqId} is ${statusId}: only a submitted item can be decided.</value>
+    </property>
+    <property key="ProductCycleCountNothingToAccept">
+        <value xml:lang="en">Count item ${itemSeqId} of Inventory Count ${inventoryCountId} has no counted quantity or inventory item to accept.</value>
+    </property>
+    <property key="ProductCycleCountNothingToExport">
+        <value xml:lang="en">Inventory Count ${inventoryCountId} has no items waiting to be counted, so there is nothing to export.</value>
+    </property>
+    <property key="ProductCycleCountOnHandNow">
+        <value xml:lang="en">On Hand Now</value>
+    </property>
+    <property key="ProductCycleCountProgress">
+        <value xml:lang="en">Progress (Done / Items)</value>
+    </property>
+    <property key="ProductCycleCountReasonInOpenCount">
+        <value xml:lang="en">Already in open count ${inventoryCountId}</value>
+    </property>
+    <property key="ProductCycleCountReasonNoLocation">
+        <value xml:lang="en">No location</value>
+    </property>
+    <property key="ProductCycleCountReasonNoStock">
+        <value xml:lang="en">No stock on hand</value>
+    </property>
+    <property key="ProductCycleCountRecount">
+        <value xml:lang="en">Recount</value>
+    </property>
+    <property key="ProductCycleCountRecountOf">
+        <value xml:lang="en">Recount Of</value>
+    </property>
+    <property key="ProductCycleCountRecountReason">
+        <value xml:lang="en">Recount of item ${itemSeqId}</value>
+    </property>
+    <property key="ProductCycleCountRecounted">
+        <value xml:lang="en">Count item ${itemSeqId} of Inventory Count ${inventoryCountId} will be recounted as item ${newItemSeqId}.</value>
+    </property>
+    <property key="ProductCycleCountReject">
+        <value xml:lang="en">Reject</value>
+    </property>
+    <property key="ProductCycleCountRejected">
+        <value xml:lang="en">Count item ${itemSeqId} of Inventory Count ${inventoryCountId} was rejected; no inventory was adjusted.</value>
+    </property>
+    <property key="ProductCycleCountRejectedRecountable">
+        <value xml:lang="en">Rejected (can be recounted)</value>
+    </property>
+    <property key="ProductCycleCountSkipAlreadyCounted">
+        <value xml:lang="en">the item is ${status} and can no longer be counted</value>
+    </property>
+    <property key="ProductCycleCountSkipDuplicate">
+        <value xml:lang="en">the item is already given in an earlier row of the file</value>
+    </property>
+    <property key="ProductCycleCountSkipInvalidQuantity">
+        <value xml:lang="en">the counted quantity "${quantity}" is not a number of 0 or more with at most 6 decimals</value>
+    </property>
+    <property key="ProductCycleCountSkipItemNotFound">
+        <value xml:lang="en">no such item in this count</value>
+    </property>
+    <property key="ProductCycleCountSkipOtherCount">
+        <value xml:lang="en">the row is for Inventory Count ${inventoryCountId}</value>
+    </property>
+    <property key="ProductCycleCountSkipReason">
+        <value xml:lang="en">Why it was skipped</value>
+    </property>
+    <property key="ProductCycleCountStartedWithSubmit">
+        <value xml:lang="en">Started and submitted in one step</value>
+    </property>
+    <property key="ProductCycleCountStatusChangedMeanwhile">
+        <value xml:lang="en">The status changed while it was being updated; reload and try again.</value>
+    </property>
+    <property key="ProductCycleCountStatusConflict">
+        <value xml:lang="en">The status is ${currentStatusId}, but ${expectedStatusId} was expected.</value>
+    </property>
+    <property key="ProductCycleCountSubmitted">
+        <value xml:lang="en">Count item ${itemSeqId} of Inventory Count ${inventoryCountId} was submitted: counted ${counted} against ${systemQuantity} on hand (variance ${variance}), now awaiting review.</value>
+    </property>
+    <property key="ProductCycleCountSubmittedCounts">
+        <value xml:lang="en">Submitted Counts</value>
+    </property>
+    <property key="ProductCycleCountSubmittedDate">
+        <value xml:lang="en">Submitted</value>
+    </property>
+    <property key="ProductCycleCountSystemLoginMissing">
+        <value xml:lang="en">The system user login is missing, so the inventory adjustment cannot be posted.</value>
+    </property>
+    <property key="ProductCycleCountSystemQty">
+        <value xml:lang="en">System Qty</value>
+    </property>
+    <property key="ProductCycleCountUpload">
+        <value xml:lang="en">Upload</value>
+    </property>
+    <property key="ProductCycleCountUploadClosed">
+        <value xml:lang="en">Counts can only be uploaded while the count is approved or in review.</value>
+    </property>
+    <property key="ProductCycleCountUploadHint">
+        <value xml:lang="en">The CSV exported from this count, with the Counted Quantity column filled in.</value>
+    </property>
+    <property key="ProductCycleCountVariance">
+        <value xml:lang="en">Variance</value>
+    </property>
+    <property key="ProductExportCount">
+        <value xml:lang="en">Export Count</value>
+    </property>
+    <property key="ProductManageCount">
+        <value xml:lang="en">Manage Count</value>
+    </property>
+    <property key="ProductReviewCount">
+        <value xml:lang="en">Review Count</value>
+    </property>
     <property key="lotIdFilledInAllowed">
         <value xml:lang="de">Erlaubt</value>
         <value xml:lang="en">Allowed</value>
@@ -17403,6 +17766,9 @@
         <value xml:lang="vi">Kho theo Sản phẩm</value>
         <value xml:lang="zh">按产品的库存</value>
         <value xml:lang="zh-TW">按產品的庫存</value>
+    </property>
+    <property key="ProductInventoryCycleCount">
+        <value xml:lang="en">Inventory Cycle Count</value>
     </property>
     <property key="ProductInventoryDetails">
         <value xml:lang="de">Bestand Details</value>
