@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+
+<entity-engine-xml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://ofbiz.apache.org/dtds/entity-engine-xml.xsd">
+
+    <!-- Inventory Cycle Count status model.
+         Count Item status IDs are prefixed INV_CNTI_ because the generic ITEM_* IDs (ITEM_CREATED, ITEM_COMPLETED,
+         ITEM_REJECTED, ITEM_CANCELLED) already belong to ORDER_ITEM_STATUS and StatusItem is keyed on statusId alone. -->
+    <StatusType statusTypeId="INV_COUNT_STTS" hasTable="N" description="Inventory Count"/>
+    <StatusType statusTypeId="INV_CNTI_STTS" hasTable="N" description="Inventory Count Item"/>
+
+    <StatusItem statusId="INV_COUNT_CREATED" statusTypeId="INV_COUNT_STTS" statusCode="CREATED" sequenceId="01" description="Created"/>
+    <StatusItem statusId="INV_COUNT_APPROVED" statusTypeId="INV_COUNT_STTS" statusCode="APPROVED" sequenceId="02" description="Approved"/>
+    <StatusItem statusId="INV_COUNT_REVIEW" statusTypeId="INV_COUNT_STTS" statusCode="REVIEW" sequenceId="03" description="In Review"/>
+    <StatusItem statusId="INV_COUNT_COMPLETED" statusTypeId="INV_COUNT_STTS" statusCode="COMPLETED" sequenceId="10" description="Completed"/>
+    <StatusItem statusId="INV_COUNT_CANCELLED" statusTypeId="INV_COUNT_STTS" statusCode="CANCELLED" sequenceId="99" description="Cancelled"/>
+
+    <StatusItem statusId="INV_CNTI_CREATED" statusTypeId="INV_CNTI_STTS" statusCode="CREATED" sequenceId="01" description="Created"/>
+    <StatusItem statusId="INV_CNTI_ASSIGNED" statusTypeId="INV_CNTI_STTS" statusCode="ASSIGNED" sequenceId="03" description="Assigned"/>
+    <StatusItem statusId="INV_CNTI_IN_PROGRESS" statusTypeId="INV_CNTI_STTS" statusCode="IN_PROGRESS" sequenceId="04" description="In Progress"/>
+    <StatusItem statusId="INV_CNTI_SUBMITTED" statusTypeId="INV_CNTI_STTS" statusCode="SUBMITTED" sequenceId="05" description="Submitted"/>
+    <StatusItem statusId="INV_CNTI_COMPLETED" statusTypeId="INV_CNTI_STTS" statusCode="COMPLETED" sequenceId="10" description="Completed"/>
+    <StatusItem statusId="INV_CNTI_REJECTED" statusTypeId="INV_CNTI_STTS" statusCode="REJECTED" sequenceId="11" description="Rejected"/>
+    <StatusItem statusId="INV_CNTI_RECOUNT" statusTypeId="INV_CNTI_STTS" statusCode="RECOUNT" sequenceId="12" description="Recounted"/>
+    <StatusItem statusId="INV_CNTI_CANCELLED" statusTypeId="INV_CNTI_STTS" statusCode="CANCELLED" sequenceId="99" description="Cancelled"/>
+
+    <!-- Header transitions. INV_COUNT_REVIEW -> INV_COUNT_APPROVED is deliberately absent: REVIEW is one-way. -->
+    <StatusValidChange statusId="INV_COUNT_CREATED" statusIdTo="INV_COUNT_APPROVED" transitionName="Approve"/>
+    <StatusValidChange statusId="INV_COUNT_CREATED" statusIdTo="INV_COUNT_CANCELLED" transitionName="Cancel"/>
+    <StatusValidChange statusId="INV_COUNT_APPROVED" statusIdTo="INV_COUNT_REVIEW" transitionName="Move to Review"/>
+    <StatusValidChange statusId="INV_COUNT_APPROVED" statusIdTo="INV_COUNT_CANCELLED" transitionName="Cancel"/>
+    <StatusValidChange statusId="INV_COUNT_REVIEW" statusIdTo="INV_COUNT_COMPLETED" transitionName="Complete"/>
+    <StatusValidChange statusId="INV_COUNT_REVIEW" statusIdTo="INV_COUNT_CANCELLED" transitionName="Cancel"/>
+
+    <!-- Count Item transitions. Cancel from IN_PROGRESS/SUBMITTED exists to support the header-cancellation cascade. -->
+    <StatusValidChange statusId="INV_CNTI_CREATED" statusIdTo="INV_CNTI_ASSIGNED" transitionName="Assign"/>
+    <StatusValidChange statusId="INV_CNTI_CREATED" statusIdTo="INV_CNTI_IN_PROGRESS" transitionName="Start"/>
+    <StatusValidChange statusId="INV_CNTI_CREATED" statusIdTo="INV_CNTI_CANCELLED" transitionName="Cancel"/>
+    <StatusValidChange statusId="INV_CNTI_ASSIGNED" statusIdTo="INV_CNTI_IN_PROGRESS" transitionName="Start"/>
+    <StatusValidChange statusId="INV_CNTI_ASSIGNED" statusIdTo="INV_CNTI_CANCELLED" transitionName="Cancel"/>
+    <StatusValidChange statusId="INV_CNTI_IN_PROGRESS" statusIdTo="INV_CNTI_SUBMITTED" transitionName="Submit"/>
+    <StatusValidChange statusId="INV_CNTI_IN_PROGRESS" statusIdTo="INV_CNTI_COMPLETED" transitionName="Auto-complete (No Variance)"/>
+    <StatusValidChange statusId="INV_CNTI_IN_PROGRESS" statusIdTo="INV_CNTI_CANCELLED" transitionName="Cancel"/>
+    <StatusValidChange statusId="INV_CNTI_SUBMITTED" statusIdTo="INV_CNTI_COMPLETED" transitionName="Accept"/>
+    <StatusValidChange statusId="INV_CNTI_SUBMITTED" statusIdTo="INV_CNTI_REJECTED" transitionName="Reject"/>
+    <StatusValidChange statusId="INV_CNTI_SUBMITTED" statusIdTo="INV_CNTI_RECOUNT" transitionName="Recount"/>
+    <StatusValidChange statusId="INV_CNTI_SUBMITTED" statusIdTo="INV_CNTI_CANCELLED" transitionName="Cancel"/>
+    <StatusValidChange statusId="INV_CNTI_REJECTED" statusIdTo="INV_CNTI_RECOUNT" transitionName="Recount"/>
+
+</entity-engine-xml>

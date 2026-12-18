@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+
+<menus xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://ofbiz.apache.org/Widget-Menu" xsi:schemaLocation="http://ofbiz.apache.org/Widget-Menu http://ofbiz.apache.org/dtds/widget-menu.xsd">
+
+    <menu name="CycleCountTabBar" extends="CommonTabBarMenu" extends-resource="component://common/widget/CommonMenus.xml">
+        <menu-item name="CreateCycleCount" title="${uiLabelMap.ProductCycleCountCreate}">
+            <condition>
+                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+            </condition>
+            <link target="CreateInventoryCount"/>
+        </menu-item>
+        <menu-item name="ReviewCycleCount" title="${uiLabelMap.ProductReviewCount}">
+            <condition>
+                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+            </condition>
+            <link target="ReviewCycleCount"/>
+        </menu-item>
+    </menu>
+
+    <!-- Second row, shown below the main one only on the page of a single Cycle Count. -->
+    <menu name="CycleCountDetailTabBar" extends="CommonTabBarMenu" extends-resource="component://common/widget/CommonMenus.xml"
+          selected-menuitem-context-field-name="subTabButtonItem">
+        <menu-item name="ManageCount" title="${uiLabelMap.ProductManageCount}">
+            <condition>
+                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+            </condition>
+            <link target="ViewInventoryCount">
+                <parameter param-name="inventoryCountId" from-field="parameters.inventoryCountId"/>
+            </link>
+        </menu-item>
+        <!-- Items can be added to a draft only, and the file to count can be exported once the count is approved or in review. -->
+        <menu-item name="AddItems" title="${uiLabelMap.ProductCycleCountAddItems}">
+            <condition>
+                <and>
+                    <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                    <if-compare field="inventoryCount.statusId" operator="equals" value="INV_COUNT_CREATED"/>
+                </and>
+            </condition>
+            <link target="AddInventoryCountItems">
+                <parameter param-name="inventoryCountId" from-field="parameters.inventoryCountId"/>
+            </link>
+        </menu-item>
+        <menu-item name="ExportCount" title="${uiLabelMap.ProductExportCount}">
+            <condition>
+                <and>
+                    <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                    <or>
+                        <if-compare field="inventoryCount.statusId" operator="equals" value="INV_COUNT_APPROVED"/>
+                        <if-compare field="inventoryCount.statusId" operator="equals" value="INV_COUNT_REVIEW"/>
+                    </or>
+                </and>
+            </condition>
+            <link target="ExportInventoryCountCsv">
+                <parameter param-name="inventoryCountId" from-field="parameters.inventoryCountId"/>
+            </link>
+        </menu-item>
+    </menu>
+
+    <!-- Actions on the whole count, side by side above its details. They are menu items because the hidden form that a link of
+         a button bar writes before each button is a block element, which would put every button on a line of its own. Approve is
+         for a draft only; Complete for a count in review whose items all have an outcome; Cancel for any count that is not yet finished. -->
+    <menu name="CycleCountActionBar" extends="CommonButtonBarMenu" extends-resource="component://common/widget/CommonMenus.xml">
+        <menu-item name="ApproveCount" title="${uiLabelMap.ProductCycleCountApprove}">
+            <condition>
+                <if-compare field="inventoryCount.statusId" operator="equals" value="INV_COUNT_CREATED"/>
+            </condition>
+            <link target="approveInventoryCount" link-type="hidden-form" request-confirmation="true"
+                  confirmation-message="${uiLabelMap.ProductCycleCountConfirmApprove}">
+                <parameter param-name="inventoryCountId" from-field="inventoryCount.inventoryCountId"/>
+            </link>
+        </menu-item>
+        <menu-item name="CompleteCount" title="${uiLabelMap.ProductCycleCountComplete}">
+            <condition>
+                <if-compare field="canComplete" operator="equals" value="true" type="Boolean"/>
+            </condition>
+            <link target="completeInventoryCount" link-type="hidden-form" request-confirmation="true"
+                  confirmation-message="${uiLabelMap.ProductCycleCountConfirmComplete}">
+                <parameter param-name="inventoryCountId" from-field="inventoryCount.inventoryCountId"/>
+            </link>
+        </menu-item>
+        <menu-item name="CancelCount" title="${uiLabelMap.ProductCycleCountCancel}">
+            <condition>
+                <or>
+                    <if-compare field="inventoryCount.statusId" operator="equals" value="INV_COUNT_CREATED"/>
+                    <if-compare field="inventoryCount.statusId" operator="equals" value="INV_COUNT_APPROVED"/>
+                    <if-compare field="inventoryCount.statusId" operator="equals" value="INV_COUNT_REVIEW"/>
+                </or>
+            </condition>
+            <link target="cancelInventoryCount" link-type="hidden-form" request-confirmation="true"
+                  confirmation-message="${uiLabelMap.ProductCycleCountConfirmCancel}">
+                <parameter param-name="inventoryCountId" from-field="inventoryCount.inventoryCountId"/>
+            </link>
+        </menu-item>
+    </menu>
+</menus>
