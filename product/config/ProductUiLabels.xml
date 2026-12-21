@@ -6625,7 +6625,7 @@
         <value xml:lang="en">Matching inventory</value>
     </property>
     <property key="ProductCycleCountMatchesSummary">
-        <value xml:lang="en">${candidateItemsSize} item(s) found, ${usableCandidates} can be added.</value>
+        <value xml:lang="en">${candidateItemsSize} item(s) found that can be added.</value>
     </property>
     <property key="ProductCycleCountName">
         <value xml:lang="en">Count Name</value>
@@ -6638,9 +6638,6 @@
     </property>
     <property key="ProductCycleCountNoItemsToComplete">
         <value xml:lang="en">Inventory Count ${inventoryCountId} is ${status} and has no items, so there is nothing to complete.</value>
-    </property>
-    <property key="ProductCycleCountNotAddable">
-        <value xml:lang="en">Why it cannot be added</value>
     </property>
     <property key="ProductCycleCountNotCancellable">
         <value xml:lang="en">Inventory Count ${inventoryCountId} is ${status}: a count that is completed or cancelled cannot be cancelled.</value>

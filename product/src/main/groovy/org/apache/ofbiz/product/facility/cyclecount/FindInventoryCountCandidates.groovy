@@ -22,8 +22,8 @@ import org.apache.ofbiz.base.util.ObjectType
 import org.apache.ofbiz.entity.GenericValue
 
 /*
- * Data preparation for the Add Items screen of a Cycle Count: the inventory of the count's facility that matches the search,
- * with what can and cannot be counted.
+ * Data preparation for the Add Items screen of a Cycle Count: the inventory of the count's facility that matches the search
+ * and can be counted.
  *
  * Items can be added only while the count is a draft. A search runs when the Find button was pressed; the matches are cut
  * into pages here, because they are checked against the open counts as a whole and not row by row in the database.
@@ -46,12 +46,10 @@ if (addingOpen && parameters.searched == 'Y') {
         criteria[name] = parameters[name] ?
                 ObjectType.simpleTypeOrObjectConvert(parameters[name], 'Timestamp', null, timeZone, locale, false) : null
     }
-    List<Map> matches = InventoryCountCandidates.findCandidates(delegator, inventoryCount.facilityId, criteria, locale)
+    List<Map> matches = InventoryCountCandidates.findCandidates(delegator, inventoryCount.facilityId, criteria)
     int from = Math.min(viewIndex * viewSize, matches.size())
     List<Map> page = matches.subList(from, Math.min(from + viewSize, matches.size()))
     page.each { Map row -> row.inventoryCountId = inventoryCount.inventoryCountId }
     context.candidateItems = page
     context.candidateItemsSize = matches.size()
-    context.usableCandidates = matches.count { it.usable }
-    context.truncated = matches.size() >= InventoryCountCandidates.MAX_MATCHES
 }

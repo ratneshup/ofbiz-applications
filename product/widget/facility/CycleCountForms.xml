@@ -103,7 +103,7 @@ under the License.
     <form name="ListCountCandidates" type="multi" use-row-submit="true" list-name="candidateItems" target="addInventoryCountItems?inventoryCountId=${inventoryCount.inventoryCountId}"
         paginate-target="AddInventoryCountItems" override-list-size="${candidateItemsSize}"
         header-row-style="header-row-2" odd-row-style="alternate-row" default-table-style="basic-table hover-bar">
-        <field name="_rowSubmit" title="${uiLabelMap.CommonSelect}" use-when="usable"><check/></field>
+        <field name="_rowSubmit" title="${uiLabelMap.CommonSelect}"><check/></field>
         <field name="inventoryItemId" title="${uiLabelMap.ProductInventoryItemId}"><display/></field>
         <field name="productId" title="${uiLabelMap.ProductProductId}"><display/></field>
         <field name="internalName" title="${uiLabelMap.ProductInternalName}"><display/></field>
@@ -117,7 +117,6 @@ under the License.
         <field name="lotId" title="${uiLabelMap.ProductLotId}"><display/></field>
         <field name="datetimeReceived" title="${uiLabelMap.ProductDateReceived}"><display type="date-time"/></field>
         <field name="quantityOnHandTotal" title="${uiLabelMap.ProductCycleCountSystemQty}"><display type="number"/></field>
-        <field name="unusableReason" title="${uiLabelMap.ProductCycleCountNotAddable}"><display/></field>
         <field name="inventoryCountId"><hidden/></field>
         <field name="submitButton" title="${uiLabelMap.ProductCycleCountAddSelected}"><submit button-type="button"/></field>
     </form>

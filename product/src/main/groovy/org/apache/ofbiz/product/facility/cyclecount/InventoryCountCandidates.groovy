@@ -18,7 +18,6 @@
 */
 package org.apache.ofbiz.product.facility.cyclecount
 
-import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.entity.Delegator
 import org.apache.ofbiz.entity.GenericValue
 import org.apache.ofbiz.entity.condition.EntityCondition
@@ -30,8 +29,8 @@ import org.apache.ofbiz.entity.util.EntityQuery
  * so that what the screen offers is exactly what the services accept.
  *
  * Only non-serialized inventory of the count's facility is searched, by product, location (or its zone), container, lot,
- * serial number and the range of dates it was received. Each match says whether it can be counted and, if it
- * cannot, why: it is already in an open count, has no location, or has no stock on hand.
+ * serial number and the range of dates it was received. Only inventory that can be counted is returned: inventory that is
+ * already in an open count, has no location, or has no stock on hand is left out.
  */
 class InventoryCountCandidates {
 
@@ -41,12 +40,11 @@ class InventoryCountCandidates {
     static final int MAX_MATCHES = 1000
 
     /**
-     * Find the inventory in a facility that matches the criteria.
+     * Find the inventory in a facility that matches the criteria and can be counted.
      * The receivedFrom and receivedThru criteria are Timestamps, already converted by the caller.
-     * @return one Map per inventory item with its fields, its location's zone, usable (true when it can be counted) and
-     *         unusableReasonKey and unusableReason (the label key and its message, set only when it cannot)
+     * @return one Map per inventory item with its fields and its location's zone, in the order of the locations
      */
-    static List<Map> findCandidates(Delegator delegator, String facilityId, Map criteria, Locale locale) {
+    static List<Map> findCandidates(Delegator delegator, String facilityId, Map criteria) {
         List<EntityCondition> conditions = [
                 EntityCondition.makeCondition('facilityId', EntityOperator.EQUALS, facilityId),
                 EntityCondition.makeCondition('inventoryItemTypeId', EntityOperator.EQUALS, 'NON_SERIAL_INV_ITEM')]
@@ -78,19 +76,10 @@ class InventoryCountCandidates {
 
         Map<String, String> openCountOf = openCountsOf(delegator, inventoryItems*.inventoryItemId)
 
-        List<Map> rows = inventoryItems.collect { GenericValue inventoryItem ->
-            Map row = new HashMap(inventoryItem.getAllFields())
-            String reasonKey = unusableReasonKey(inventoryItem, openCountOf[inventoryItem.inventoryItemId])
-            row.usable = reasonKey == null
-            row.unusableReasonKey = reasonKey
-            if (reasonKey) {
-                row.unusableReason = UtilProperties.getMessage('ProductUiLabels', reasonKey,
-                        [inventoryCountId: openCountOf[inventoryItem.inventoryItemId]], locale)
-            }
-            return row
-        }
-        // What can be added comes first, in the location order of the search, so that it is not buried on a later page.
-        return rows.sort { Map row -> row.usable ? 0 : 1 }
+        // The query orders by location, so the list is in the location order of the search.
+        return inventoryItems.findAll { GenericValue inventoryItem ->
+            unusableReasonKey(inventoryItem, openCountOf[inventoryItem.inventoryItemId]) == null
+        }.collect { GenericValue inventoryItem -> new HashMap(inventoryItem.getAllFields()) }
     }
 
     /**
