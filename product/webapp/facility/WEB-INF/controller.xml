@@ -417,13 +417,9 @@ under the License.
         <response name="success" type="request-redirect" value="AddInventoryCountItems">
             <redirect-parameter name="inventoryCountId"/>
         </response>
-        <!-- Redirect instead of rendering the form here: a view rendered at this POST-only address would call the service
-             with no parameters again whenever the address is requested a second time (reload, revisit, restored tab). -->
-        <response name="error" type="request-redirect" value="CreateInventoryCount">
-            <redirect-parameter name="countName"/>
-            <redirect-parameter name="facilityId"/>
-            <redirect-parameter name="dueDate"/>
-        </response>
+        <!-- The form is rendered again in this request, with the error message and what the user typed, as the other
+             form requests of the Facility application do. -->
+        <response name="error" type="view" value="CreateInventoryCount"/>
     </request-map>
     <request-map uri="AddInventoryCountItems">
         <security https="true" auth="true"/>
@@ -435,9 +431,7 @@ under the License.
         <response name="success" type="request-redirect" value="ViewInventoryCount">
             <redirect-parameter name="inventoryCountId"/>
         </response>
-        <response name="error" type="request-redirect" value="AddInventoryCountItems">
-            <redirect-parameter name="inventoryCountId"/>
-        </response>
+        <response name="error" type="view" value="AddInventoryCountItems"/>
     </request-map>
     <request-map uri="ExportInventoryCountCsv">
         <security https="true" auth="true"/>
@@ -464,10 +458,7 @@ under the License.
         <response name="success" type="request-redirect" value="ViewInventoryCount">
             <redirect-parameter name="inventoryCountId"/>
         </response>
-        <response name="error" type="request-redirect" value="EditInventoryCountItemQuantity">
-            <redirect-parameter name="inventoryCountId"/>
-            <redirect-parameter name="itemSeqId"/>
-        </response>
+        <response name="error" type="view" value="EditInventoryCountItemQuantity"/>
     </request-map>
     <request-map uri="cancelInventoryCountItems">
         <security https="true" auth="true"/>
