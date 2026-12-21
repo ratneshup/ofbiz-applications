@@ -176,7 +176,6 @@ under the License.
             widget-style="cycleCountVariancePositive"><display type="number"/></field>
         <field name="variance" title="${uiLabelMap.ProductCycleCountVariance}" use-when="variance == null || variance == 0"><display type="number"/></field>
         <field name="countedByUserLogin" title="${uiLabelMap.ProductCycleCountCountedBy}"><display/></field>
-        <field name="parentItemSeqId" title="${uiLabelMap.ProductCycleCountRecountOf}"><display/></field>
         <!-- Only a Submitted item has a quantity to correct. -->
         <field name="editQuantity" title=" " use-when="quantityEditable" widget-style="buttontext">
             <hyperlink description="${uiLabelMap.ProductCycleCountEditQuantity}" target="EditInventoryCountItemQuantity">
@@ -220,7 +219,7 @@ under the License.
         <field name="itemStatusId" title="${uiLabelMap.CommonStatus}">
             <drop-down allow-empty="false">
                 <option key="INV_CNTI_SUBMITTED" description="${uiLabelMap.ProductCycleCountAwaitingDecision}"/>
-                <option key="INV_CNTI_REJECTED" description="${uiLabelMap.ProductCycleCountRejectedRecountable}"/>
+                <option key="INV_CNTI_REJECTED" description="${uiLabelMap.CommonRejected}"/>
             </drop-down>
         </field>
         <field name="reviewInventoryCountId" title="${uiLabelMap.ProductCycleCountId}"><text/></field>
@@ -281,20 +280,6 @@ under the License.
         <field name="rejectAction" title=" " widget-style="buttontext" use-when="statusId.equals('INV_CNTI_SUBMITTED')">
             <hyperlink description="${uiLabelMap.ProductCycleCountReject}" target="rejectInventoryCountItem" link-type="hidden-form"
                     request-confirmation="true" confirmation-message="${uiLabelMap.ProductCycleCountConfirmReject}">
-                <parameter param-name="inventoryCountId"/>
-                <parameter param-name="itemSeqId"/>
-                <parameter param-name="searched" value="Y"/>
-                <parameter param-name="reviewInventoryCountId" from-field="parameters.reviewInventoryCountId"/>
-                <parameter param-name="reviewFacilityId" from-field="parameters.reviewFacilityId"/>
-                <parameter param-name="itemStatusId" from-field="parameters.itemStatusId"/>
-                <parameter param-name="reviewProductId" from-field="parameters.reviewProductId"/>
-                <parameter param-name="reviewLocationSeqId" from-field="parameters.reviewLocationSeqId"/>
-                <parameter param-name="reviewCountedBy" from-field="parameters.reviewCountedBy"/>
-            </hyperlink>
-        </field>
-        <field name="recountAction" title=" " widget-style="buttontext">
-            <hyperlink description="${uiLabelMap.ProductCycleCountRecount}" target="recountInventoryCountItem" link-type="hidden-form"
-                    request-confirmation="true" confirmation-message="${uiLabelMap.ProductCycleCountConfirmRecount}">
                 <parameter param-name="inventoryCountId"/>
                 <parameter param-name="itemSeqId"/>
                 <parameter param-name="searched" value="Y"/>

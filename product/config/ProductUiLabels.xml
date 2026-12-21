@@ -6418,7 +6418,7 @@
         <value xml:lang="en">User ${userLoginId} cannot accept count item ${itemSeqId}: posting its adjustment needs a Facility or Catalog create permission.</value>
     </property>
     <property key="ProductCycleCountAcceptWouldGoNegative">
-        <value xml:lang="en">Count item ${itemSeqId} cannot be accepted: its variance of ${variance} would take the on-hand quantity of ${onHand} below zero. Reject it or ask for a recount.</value>
+        <value xml:lang="en">Count item ${itemSeqId} cannot be accepted: its variance of ${variance} would take the on-hand quantity of ${onHand} below zero. Reject it or correct its counted quantity.</value>
     </property>
     <property key="ProductCycleCountAccepted">
         <value xml:lang="en">Count item ${itemSeqId} of Inventory Count ${inventoryCountId} was accepted; the on-hand quantity changed by ${quantityOnHandVar}.</value>
@@ -6463,7 +6463,7 @@
         <value xml:lang="en">Inventory Count ${inventoryCountId} was cancelled; ${cancelled} item(s) were cancelled with it.</value>
     </property>
     <property key="ProductCycleCountClosed">
-        <value xml:lang="en">Inventory Count ${inventoryCountId} is ${statusId}: its items can no longer be recounted.</value>
+        <value xml:lang="en">Inventory Count ${inventoryCountId} is ${statusId}: its items can no longer be changed.</value>
     </property>
     <property key="ProductCycleCountComplete">
         <value xml:lang="en">Complete Count</value>
@@ -6485,9 +6485,6 @@
     </property>
     <property key="ProductCycleCountConfirmComplete">
         <value xml:lang="en">Complete this count? Every item has an outcome, and the count will be closed.</value>
-    </property>
-    <property key="ProductCycleCountConfirmRecount">
-        <value xml:lang="en">Request a recount of this item? A new count item is created for the same worker.</value>
     </property>
     <property key="ProductCycleCountConfirmReject">
         <value xml:lang="en">Reject this count? No inventory adjustment will be made.</value>
@@ -6660,11 +6657,8 @@
     <property key="ProductCycleCountNotOpen">
         <value xml:lang="en">Inventory Count ${inventoryCountId} is ${statusId}: this is possible only while it is approved or in review.</value>
     </property>
-    <property key="ProductCycleCountNotRecountable">
-        <value xml:lang="en">Count item ${itemSeqId} is ${statusId}: only a submitted or rejected item can be recounted.</value>
-    </property>
     <property key="ProductCycleCountNotSubmittable">
-        <value xml:lang="en">Count item ${itemSeqId} is ${statusId}: only an assigned or in-progress item can be submitted.</value>
+        <value xml:lang="en">Count item ${itemSeqId} is ${statusId}: only a created or in-progress item can be submitted.</value>
     </property>
     <property key="ProductCycleCountNotSubmitted">
         <value xml:lang="en">Count item ${itemSeqId} is ${statusId}: only a submitted item can be decided.</value>
@@ -6690,26 +6684,11 @@
     <property key="ProductCycleCountReasonNoStock">
         <value xml:lang="en">No stock on hand</value>
     </property>
-    <property key="ProductCycleCountRecount">
-        <value xml:lang="en">Recount</value>
-    </property>
-    <property key="ProductCycleCountRecountOf">
-        <value xml:lang="en">Recount Of</value>
-    </property>
-    <property key="ProductCycleCountRecountReason">
-        <value xml:lang="en">Recount of item ${itemSeqId}</value>
-    </property>
-    <property key="ProductCycleCountRecounted">
-        <value xml:lang="en">Count item ${itemSeqId} of Inventory Count ${inventoryCountId} will be recounted as item ${newItemSeqId}.</value>
-    </property>
     <property key="ProductCycleCountReject">
         <value xml:lang="en">Reject</value>
     </property>
     <property key="ProductCycleCountRejected">
         <value xml:lang="en">Count item ${itemSeqId} of Inventory Count ${inventoryCountId} was rejected; no inventory was adjusted.</value>
-    </property>
-    <property key="ProductCycleCountRejectedRecountable">
-        <value xml:lang="en">Rejected (can be recounted)</value>
     </property>
     <property key="ProductCycleCountSkipAlreadyCounted">
         <value xml:lang="en">the item is ${status} and can no longer be counted</value>

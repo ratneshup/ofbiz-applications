@@ -29,11 +29,11 @@ import org.apache.ofbiz.entity.condition.EntityOperator
  */
 
 /**
- * Build the CSV of the Count Items of a Cycle Count that are still waiting to be counted: the items that are created,
- * assigned or in progress.
+ * Build the CSV of the Count Items of a Cycle Count that are still waiting to be counted: the items that are created
+ * or in progress.
  *
  * It holds only what is needed to find and count the stock: the count and item keys, the product, the location, the container ID,
- * the assigned worker, and an empty Counted Quantity column to fill in. The system quantity is deliberately left out, so
+ * and an empty Counted Quantity column to fill in. The system quantity is deliberately left out, so
  * that the count stays blind and is not biased by what the system expects to find. The two key columns, and the counted
  * quantity, are what the matching upload of the filled-in file reads back.
  *
@@ -86,7 +86,7 @@ Map exportInventoryCountCsv() {
     items.each { GenericValue item ->
         printer.printRecord(item.inventoryCountId, item.itemSeqId, spreadsheetSafe(item.productId),
                 spreadsheetSafe(productNames[item.productId]), spreadsheetSafe(item.locationSeqId),
-                spreadsheetSafe(containers[item.inventoryItemId]), spreadsheetSafe(item.countedByUserLogin), '')
+                spreadsheetSafe(containers[item.inventoryItemId]), '')
     }
     printer.flush()
 
@@ -99,8 +99,7 @@ Map exportInventoryCountCsv() {
  * @return the column names
  */
 private List<String> exportColumns() {
-    return ['inventoryCountId', 'itemSeqId', 'productId', 'productName', 'locationSeqId', 'containerId', 'assignedTo',
-            'countedQuantity']
+    return ['inventoryCountId', 'itemSeqId', 'productId', 'productName', 'locationSeqId', 'containerId', 'countedQuantity']
 }
 
 /**

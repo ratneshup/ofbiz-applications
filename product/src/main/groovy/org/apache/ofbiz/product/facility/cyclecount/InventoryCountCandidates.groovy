@@ -115,8 +115,8 @@ class InventoryCountCandidates {
     }
 
     /**
-     * The open Count Item of an inventory item in a count other than the given one, if any. A recount puts an item back into
-     * work, so the inventory must not have been taken into another count since the item was rejected.
+     * The open Count Item of an inventory item in a count other than the given one, if any. The inventory must not be
+     * open in another count, or accepting both would post the same variance twice.
      * @return the inventoryCountId of that other count, or null when there is none
      */
     static String openCountOutside(Delegator delegator, String inventoryItemId, String inventoryCountId) {

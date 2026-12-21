@@ -30,7 +30,7 @@ import java.sql.Timestamp
  *
  * Every transition of a Cycle Count or of a Count Item goes through changeInventoryCountStatus and
  * changeInventoryCountItemStatus, so that it is validated against StatusValidChange, is applied atomically, and always
- * leaves an InventoryCountStatus audit row. The workflow services (add item, submit, accept, reject, recount, approve, cancel
+ * leaves an InventoryCountStatus audit row. The workflow services (add item, submit, accept, reject, approve, cancel
  * and complete) build on these instead of writing statuses themselves.
  */
 
@@ -80,7 +80,7 @@ Map changeInventoryCountItemStatus() {
 /**
  * Advance an approved Cycle Count to review once none of its items is in a pre-review state. The advance is automatic and is
  * recorded under the user whose change completed the count's counting, with a reason that says it was automatic. It is
- * one-way: a Cycle Count that is not approved is left alone, so a later recount item never moves a count back out of review.
+ * one-way: a Cycle Count that is not approved is left alone, so a count never moves back out of review.
  * @return Map with advanced, true when the Cycle Count moved to review.
  */
 Map advanceInventoryCountToReview() {
@@ -146,5 +146,5 @@ private void switchStatus(String entityName, Map key, String currentStatusId, St
  * @return the field names
  */
 private List<String> updatableItemFields() {
-    return ['countedByUserLogin', 'parentItemSeqId', 'quantity', 'systemQuantityOnHand', 'physicalInventoryId', 'comments']
+    return ['countedByUserLogin', 'quantity', 'systemQuantityOnHand', 'physicalInventoryId', 'comments']
 }

@@ -52,7 +52,7 @@ Map approveInventoryCount() {
 
 /**
  * Cancel a Cycle Count that is not yet finished: the count becomes cancelled and every item that is not yet completed,
- * rejected, recounted or cancelled is cancelled with it. An item in one of those statuses keeps it. No inventory is adjusted.
+ * rejected or cancelled is cancelled with it. An item in one of those statuses keeps it. No inventory is adjusted.
  *
  * The header's change and the change of each item are the Manager's own: the items are cancelled because the Manager cancelled
  * the count. The header and its items change in one transaction, so a failure leaves the count as it was.
@@ -79,7 +79,7 @@ Map cancelInventoryCount() {
 }
 
 /**
- * Cancel one Count Item that has not been submitted: it is created, assigned or in progress, so nothing has been counted yet.
+ * Cancel one Count Item that has not been submitted: it is created or in progress, so nothing has been counted yet.
  * It works while the count is a draft, approved or in review, and the count is not touched except that, as with any item
  * leaving work, it moves on to review when this was the last item still to count. An item that has been submitted carries a
  * counted quantity and is rejected by the Supervisor instead, so it is refused here.
@@ -110,12 +110,12 @@ Map cancelInventoryCountItem() {
 
 /**
  * Complete a Cycle Count that is in review: the count becomes completed, which closes it. It can be completed only when it
- * has items and every one of them is completed, rejected, recounted or cancelled, so no counting or decision is left open.
+ * has items and every one of them is completed, rejected or cancelled, so no counting or decision is left open.
  * The items are not touched and no inventory is adjusted here, since each item's adjustment was made or refused when the
  * Supervisor decided on it.
  *
  * The conditions are checked here and not only by the screen, so a page left open cannot complete a count that has since
- * received new work, such as the item a recount creates.
+ * received new work, such as an item added meanwhile.
  * @return Map with the number of items the count holds.
  */
 Map completeInventoryCount() {

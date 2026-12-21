@@ -5081,7 +5081,6 @@ under the License.
         <field name="countedByUserLogin" type="id-vlong"/>
         <field name="createdDate" type="date-time"/>
         <field name="createdByUserLogin" type="id-vlong"/>
-        <field name="parentItemSeqId" type="id"/>
         <field name="physicalInventoryId" type="id"/>
         <field name="comments" type="comment"/>
         <prim-key field="inventoryCountId"/>
@@ -5103,10 +5102,6 @@ under the License.
         </relation>
         <relation type="one" fk-name="INV_CNTI_CRTD_UL" title="CreatedBy" rel-entity-name="UserLogin">
             <key-map field-name="createdByUserLogin" rel-field-name="userLoginId"/>
-        </relation>
-        <relation type="one" fk-name="INV_CNTI_PARENT" title="Parent" rel-entity-name="InventoryCountItem">
-            <key-map field-name="inventoryCountId"/>
-            <key-map field-name="parentItemSeqId" rel-field-name="itemSeqId"/>
         </relation>
         <relation type="one" fk-name="INV_CNTI_PHYINV" rel-entity-name="PhysicalInventory">
             <key-map field-name="physicalInventoryId"/>

@@ -29,7 +29,7 @@ import org.apache.ofbiz.entity.util.EntityQuery
  *
  * Those services read the count or its items, decide, and write. Two requests for the same count can read the same state at
  * once and both go ahead: the last two items submitted together leave the count waiting for each other, an item added while
- * the count is approved is never counted, and a count completed while a recount adds an item ends with open work. Taking the
+ * the count is approved is never counted, and a count completed while an item is added ends with open work. Taking the
  * count's header row first makes the second request wait until the first has committed, and then read what it committed.
  */
 final class InventoryCountGuard {

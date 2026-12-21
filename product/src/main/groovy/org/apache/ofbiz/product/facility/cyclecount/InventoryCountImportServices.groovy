@@ -47,7 +47,7 @@ import java.nio.charset.StandardCharsets
  * a bad row can never undo a good one. Uploading the same file again is safe, since rows already counted are skipped.
  *
  * A row is skipped when it names another Cycle Count or an unknown item, repeats an item of the file, has a counted
- * quantity that is not a plain non-negative number, or names an item that cannot be counted now. Created, assigned and
+ * quantity that is not a plain non-negative number, or names an item that cannot be counted now. Created and
  * in-progress items are submitted. A row with an empty counted
  * quantity is simply a count not yet made, and is neither applied nor reported as an error.
  * @return Map with the rows read, the items submitted for review and completed, the rows left blank, and the skipped rows

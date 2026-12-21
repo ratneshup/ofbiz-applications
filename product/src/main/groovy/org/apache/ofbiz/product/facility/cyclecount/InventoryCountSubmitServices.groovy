@@ -33,11 +33,11 @@ import org.apache.ofbiz.entity.GenericValue
  * the item to the Supervisor as submitted. An exact match needs no decision: the item is completed at once, no adjustment
  * is posted, and the last-counted date is stamped as an accepted count would.
  *
- * An item that is created or assigned but not yet started is started and submitted in one step, which is how a count made away from
+ * An item that is created but not yet started is started and submitted in one step, which is how a count made away from
  * the system, on a printed list or a spreadsheet, is entered afterwards. Nothing was held while the counting happened, so
  * stock that moved meanwhile shows up as variance.
  *
- * The count is credited to the worker the item is assigned to, or to the user submitting it when nobody is assigned.
+ * The count is credited to the user submitting it.
  * @return Map with outcomeStatusId (INV_CNTI_SUBMITTED or INV_CNTI_COMPLETED), the variance and the on-hand snapshot.
  */
 Map submitInventoryCountItem() {
@@ -63,10 +63,7 @@ Map submitInventoryCountItem() {
 
     BigDecimal systemQuantity = inventoryItem.quantityOnHandTotal ?: BigDecimal.ZERO
     BigDecimal variance = counted - systemQuantity
-    Map fieldUpdates = [quantity: counted, systemQuantityOnHand: systemQuantity]
-    if (!item.countedByUserLogin) {
-        fieldUpdates.countedByUserLogin = parameters.userLogin.userLoginId
-    }
+    Map fieldUpdates = [quantity: counted, systemQuantityOnHand: systemQuantity, countedByUserLogin: parameters.userLogin.userLoginId]
     boolean exactMatch = variance == BigDecimal.ZERO
     String outcomeStatusId = exactMatch ? 'INV_CNTI_COMPLETED' : 'INV_CNTI_SUBMITTED'
     run(service: 'changeInventoryCountItemStatus', with: [inventoryCountId: item.inventoryCountId,

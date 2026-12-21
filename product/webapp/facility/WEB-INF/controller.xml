@@ -548,28 +548,6 @@ under the License.
             <redirect-parameter name="reviewCountedBy"/>
         </response>
     </request-map>
-    <request-map uri="recountInventoryCountItem">
-        <security https="true" auth="true"/>
-        <event type="service" path="" invoke="recountInventoryCountItem"/>
-        <response name="success" type="request-redirect" value="ReviewCycleCount">
-            <redirect-parameter name="searched"/>
-            <redirect-parameter name="itemStatusId"/>
-            <redirect-parameter name="reviewInventoryCountId"/>
-            <redirect-parameter name="reviewFacilityId"/>
-            <redirect-parameter name="reviewProductId"/>
-            <redirect-parameter name="reviewLocationSeqId"/>
-            <redirect-parameter name="reviewCountedBy"/>
-        </response>
-        <response name="error" type="request-redirect" value="ReviewCycleCount">
-            <redirect-parameter name="searched"/>
-            <redirect-parameter name="itemStatusId"/>
-            <redirect-parameter name="reviewInventoryCountId"/>
-            <redirect-parameter name="reviewFacilityId"/>
-            <redirect-parameter name="reviewProductId"/>
-            <redirect-parameter name="reviewLocationSeqId"/>
-            <redirect-parameter name="reviewCountedBy"/>
-        </response>
-    </request-map>
     <request-map uri="ReviewCycleCount">
         <security https="true" auth="true"/>
         <response name="success" type="view" value="ReviewCycleCount"/>

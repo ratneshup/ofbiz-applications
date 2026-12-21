@@ -74,11 +74,10 @@ Map createInventoryCount() {
 
 /**
  * Create a Count Item in an existing Cycle Count, with its Created audit row. The itemSeqId is the next sub-sequence of the
- * count. An item always starts as Created and with no worker assigned: its status, assignee, quantities and links to other
- * items are written by the workflow services, which validate every change and audit it. The inventory item must be a
- * non-serialized one of the count's facility and product, in a count that is not finished, and must not be open in another
- * count. Whether the count is still a draft is for addInventoryCountItem to decide, since a recount adds an item to a count
- * in review.
+ * count. An item always starts as Created and with no counter: its status, counted-by user and quantities are written by
+ * the workflow services, which validate every change and audit it. The inventory item must be a non-serialized one of the
+ * count's facility and product, in a count that is not finished, and must not be open in another count. Whether the count
+ * is still a draft is for addInventoryCountItem to decide.
  * @return Map with the new itemSeqId.
  */
 Map createInventoryCountItem() {

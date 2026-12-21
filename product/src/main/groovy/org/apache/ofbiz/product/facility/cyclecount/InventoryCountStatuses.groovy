@@ -38,13 +38,11 @@ final class InventoryCountStatuses {
     static final List<String> COUNT_CLOSED = ['INV_COUNT_COMPLETED', 'INV_COUNT_CANCELLED'].asImmutable()
 
     /** Count Item statuses in which the item can be counted and its quantity submitted. */
-    static final List<String> ITEM_COUNTABLE = ['INV_CNTI_CREATED', 'INV_CNTI_ASSIGNED', 'INV_CNTI_IN_PROGRESS'].asImmutable()
+    static final List<String> ITEM_COUNTABLE = ['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].asImmutable()
     /** Count Item statuses in which the item has not yet reached review: while one remains, the count cannot advance. */
-    static final List<String> ITEM_PRE_REVIEW = ['INV_CNTI_CREATED', 'INV_CNTI_ASSIGNED', 'INV_CNTI_IN_PROGRESS'].asImmutable()
-    /** Count Item statuses the Supervisor can send on to a recount. */
-    static final List<String> ITEM_RECOUNTABLE = ['INV_CNTI_SUBMITTED', 'INV_CNTI_REJECTED'].asImmutable()
+    static final List<String> ITEM_PRE_REVIEW = ['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].asImmutable()
     /** Count Item statuses after which no further work is expected on the item. */
-    static final List<String> ITEM_TERMINAL = ['INV_CNTI_COMPLETED', 'INV_CNTI_REJECTED', 'INV_CNTI_RECOUNT',
+    static final List<String> ITEM_TERMINAL = ['INV_CNTI_COMPLETED', 'INV_CNTI_REJECTED',
                                                'INV_CNTI_CANCELLED'].asImmutable()
 
     /**

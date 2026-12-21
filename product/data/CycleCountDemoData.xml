@@ -24,7 +24,7 @@ under the License.
     <!-- Dummy Inventory Cycle Count data built on the WebStoreWarehouse demo inventory (products, locations and
          inventory items from the demo data) and the demo user admin (Supervisor).
          The five counts cover every header status (CREATED, APPROVED, REVIEW, COMPLETED, CANCELLED) and every item
-         status, including a recount chain (item 00004 superseded by 00005). Inventory items are not
+         status. Inventory items are not
          adjusted: this data only populates the InventoryCount, InventoryCountItem and InventoryCountStatus tables. -->
 
     <!-- The demo admin is the Supervisor: every Cycle Count screen and service needs CYCLECOUNT_ADMIN, which the
@@ -36,32 +36,18 @@ under the License.
     <InventoryCountItem inventoryCountId="CC_DEMO_1" itemSeqId="00001" statusId="INV_CNTI_SUBMITTED" locationSeqId="TLTLTLLL01" productId="GZ-2644" inventoryItemId="9001" quantity="4.000000" systemQuantityOnHand="5.000000" countedByUserLogin="flexadmin" createdDate="2026-12-02 08:00:00.000" createdByUserLogin="admin"/>
     <InventoryCountItem inventoryCountId="CC_DEMO_1" itemSeqId="00002" statusId="INV_CNTI_COMPLETED" locationSeqId="TLTLTLLL02" productId="GZ-8544" inventoryItemId="9003" quantity="3.000000" systemQuantityOnHand="3.000000" countedByUserLogin="ltdadmin" createdDate="2026-12-02 08:00:00.000" createdByUserLogin="admin"/>
     <InventoryCountItem inventoryCountId="CC_DEMO_1" itemSeqId="00003" statusId="INV_CNTI_CANCELLED" locationSeqId="TLTLTLLL03" productId="WG-1111" inventoryItemId="9005" countedByUserLogin="ltdadmin" createdDate="2026-12-02 08:00:00.000" createdByUserLogin="admin"/>
-    <InventoryCountItem inventoryCountId="CC_DEMO_1" itemSeqId="00004" statusId="INV_CNTI_RECOUNT" locationSeqId="TLTLTLLL01" productId="GZ-2644" inventoryItemId="9025" quantity="2.000000" systemQuantityOnHand="4.000000" countedByUserLogin="flexadmin" createdDate="2026-12-02 08:00:00.000" createdByUserLogin="admin"/>
-    <InventoryCountItem inventoryCountId="CC_DEMO_1" itemSeqId="00005" statusId="INV_CNTI_SUBMITTED" locationSeqId="TLTLTLLL01" productId="GZ-2644" inventoryItemId="9025" quantity="3.000000" systemQuantityOnHand="4.000000" countedByUserLogin="flexadmin" parentItemSeqId="00004" createdDate="2026-12-02 10:00:00.000" createdByUserLogin="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L001" inventoryCountId="CC_DEMO_1" statusId="INV_COUNT_CREATED" statusDate="2026-12-02 08:00:00.000" changeByUserLoginId="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L002" inventoryCountId="CC_DEMO_1" statusId="INV_COUNT_APPROVED" statusDate="2026-12-02 08:05:00.000" changeByUserLoginId="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L003" inventoryCountId="CC_DEMO_1" statusId="INV_COUNT_REVIEW" statusDate="2026-12-02 10:30:00.000" changeByUserLoginId="admin" changeReason="Auto-advance: no item remains pre-review"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L004" inventoryCountId="CC_DEMO_1" itemSeqId="00001" statusId="INV_CNTI_CREATED" statusDate="2026-12-02 08:00:00.000" changeByUserLoginId="admin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L006" inventoryCountId="CC_DEMO_1" itemSeqId="00001" statusId="INV_CNTI_ASSIGNED" statusDate="2026-12-02 08:06:00.000" changeByUserLoginId="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L007" inventoryCountId="CC_DEMO_1" itemSeqId="00001" statusId="INV_CNTI_IN_PROGRESS" statusDate="2026-12-02 09:00:00.000" changeByUserLoginId="flexadmin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L008" inventoryCountId="CC_DEMO_1" itemSeqId="00001" statusId="INV_CNTI_SUBMITTED" statusDate="2026-12-02 09:30:00.000" changeByUserLoginId="flexadmin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L009" inventoryCountId="CC_DEMO_1" itemSeqId="00002" statusId="INV_CNTI_CREATED" statusDate="2026-12-02 08:00:00.000" changeByUserLoginId="admin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L011" inventoryCountId="CC_DEMO_1" itemSeqId="00002" statusId="INV_CNTI_ASSIGNED" statusDate="2026-12-02 08:07:00.000" changeByUserLoginId="ltdadmin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L012" inventoryCountId="CC_DEMO_1" itemSeqId="00002" statusId="INV_CNTI_IN_PROGRESS" statusDate="2026-12-02 09:10:00.000" changeByUserLoginId="ltdadmin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L013" inventoryCountId="CC_DEMO_1" itemSeqId="00002" statusId="INV_CNTI_COMPLETED" statusDate="2026-12-02 09:20:00.000" changeByUserLoginId="ltdadmin" changeReason="Auto-completed: zero variance"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L014" inventoryCountId="CC_DEMO_1" itemSeqId="00003" statusId="INV_CNTI_CREATED" statusDate="2026-12-02 08:00:00.000" changeByUserLoginId="admin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L016" inventoryCountId="CC_DEMO_1" itemSeqId="00003" statusId="INV_CNTI_ASSIGNED" statusDate="2026-12-02 08:06:00.000" changeByUserLoginId="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L017" inventoryCountId="CC_DEMO_1" itemSeqId="00003" statusId="INV_CNTI_IN_PROGRESS" statusDate="2026-12-02 09:15:00.000" changeByUserLoginId="ltdadmin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L018" inventoryCountId="CC_DEMO_1" itemSeqId="00003" statusId="INV_CNTI_CANCELLED" statusDate="2026-12-02 09:40:00.000" changeByUserLoginId="admin" changeReason="Item cancelled: stock moved during count"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L019" inventoryCountId="CC_DEMO_1" itemSeqId="00004" statusId="INV_CNTI_CREATED" statusDate="2026-12-02 08:00:00.000" changeByUserLoginId="admin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L021" inventoryCountId="CC_DEMO_1" itemSeqId="00004" statusId="INV_CNTI_ASSIGNED" statusDate="2026-12-02 08:06:00.000" changeByUserLoginId="admin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L022" inventoryCountId="CC_DEMO_1" itemSeqId="00004" statusId="INV_CNTI_IN_PROGRESS" statusDate="2026-12-02 08:50:00.000" changeByUserLoginId="flexadmin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L023" inventoryCountId="CC_DEMO_1" itemSeqId="00004" statusId="INV_CNTI_SUBMITTED" statusDate="2026-12-02 09:05:00.000" changeByUserLoginId="flexadmin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L024" inventoryCountId="CC_DEMO_1" itemSeqId="00004" statusId="INV_CNTI_RECOUNT" statusDate="2026-12-02 10:00:00.000" changeByUserLoginId="admin" changeReason="Recount requested"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L075" inventoryCountId="CC_DEMO_1" itemSeqId="00005" statusId="INV_CNTI_CREATED" statusDate="2026-12-02 10:00:00.000" changeByUserLoginId="admin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L025" inventoryCountId="CC_DEMO_1" itemSeqId="00005" statusId="INV_CNTI_ASSIGNED" statusDate="2026-12-02 10:00:00.000" changeByUserLoginId="admin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L026" inventoryCountId="CC_DEMO_1" itemSeqId="00005" statusId="INV_CNTI_IN_PROGRESS" statusDate="2026-12-02 10:15:00.000" changeByUserLoginId="flexadmin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L027" inventoryCountId="CC_DEMO_1" itemSeqId="00005" statusId="INV_CNTI_SUBMITTED" statusDate="2026-12-02 10:30:00.000" changeByUserLoginId="flexadmin"/>
 
     <!-- Aisle UL Spot Count -->
     <InventoryCount inventoryCountId="CC_DEMO_2" countName="Aisle UL Spot Count" facilityId="WebStoreWarehouse" statusId="INV_COUNT_REVIEW" createdDate="2026-12-02 11:00:00.000" dueDate="2026-12-05 23:59:00.000" createdByUserLogin="admin"/>
@@ -74,14 +60,10 @@ under the License.
     <InventoryCountStatus countStatusId="CC_DEMO_L030" inventoryCountId="CC_DEMO_2" itemSeqId="00001" statusId="INV_CNTI_CREATED" statusDate="2026-12-02 11:00:00.000" changeByUserLoginId="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L032" inventoryCountId="CC_DEMO_2" itemSeqId="00002" statusId="INV_CNTI_CREATED" statusDate="2026-12-02 11:00:00.000" changeByUserLoginId="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L034" inventoryCountId="CC_DEMO_2" itemSeqId="00003" statusId="INV_CNTI_CREATED" statusDate="2026-12-02 11:00:00.000" changeByUserLoginId="admin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L036" inventoryCountId="CC_DEMO_2" itemSeqId="00003" statusId="INV_CNTI_ASSIGNED" statusDate="2026-12-02 11:10:00.000" changeByUserLoginId="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L037" inventoryCountId="CC_DEMO_2" itemSeqId="00004" statusId="INV_CNTI_CREATED" statusDate="2026-12-02 11:00:00.000" changeByUserLoginId="admin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L039" inventoryCountId="CC_DEMO_2" itemSeqId="00004" statusId="INV_CNTI_ASSIGNED" statusDate="2026-12-02 11:10:00.000" changeByUserLoginId="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L040" inventoryCountId="CC_DEMO_2" itemSeqId="00004" statusId="INV_CNTI_IN_PROGRESS" statusDate="2026-12-02 11:30:00.000" changeByUserLoginId="flexadmin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L065" inventoryCountId="CC_DEMO_2" itemSeqId="00001" statusId="INV_CNTI_ASSIGNED" statusDate="2026-12-02 11:15:00.000" changeByUserLoginId="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L066" inventoryCountId="CC_DEMO_2" itemSeqId="00001" statusId="INV_CNTI_IN_PROGRESS" statusDate="2026-12-02 13:00:00.000" changeByUserLoginId="flexadmin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L067" inventoryCountId="CC_DEMO_2" itemSeqId="00001" statusId="INV_CNTI_SUBMITTED" statusDate="2026-12-02 13:20:00.000" changeByUserLoginId="flexadmin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L068" inventoryCountId="CC_DEMO_2" itemSeqId="00002" statusId="INV_CNTI_ASSIGNED" statusDate="2026-12-02 11:16:00.000" changeByUserLoginId="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L069" inventoryCountId="CC_DEMO_2" itemSeqId="00002" statusId="INV_CNTI_IN_PROGRESS" statusDate="2026-12-02 13:30:00.000" changeByUserLoginId="ltdadmin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L070" inventoryCountId="CC_DEMO_2" itemSeqId="00002" statusId="INV_CNTI_SUBMITTED" statusDate="2026-12-02 13:50:00.000" changeByUserLoginId="ltdadmin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L071" inventoryCountId="CC_DEMO_2" itemSeqId="00003" statusId="INV_CNTI_IN_PROGRESS" statusDate="2026-12-02 14:10:00.000" changeByUserLoginId="ltdadmin"/>
@@ -115,11 +97,9 @@ under the License.
     <InventoryCountStatus countStatusId="CC_DEMO_L052" inventoryCountId="CC_DEMO_5" statusId="INV_COUNT_REVIEW" statusDate="2026-11-20 10:00:00.000" changeByUserLoginId="admin" changeReason="Auto-advance: no item remains pre-review"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L053" inventoryCountId="CC_DEMO_5" statusId="INV_COUNT_COMPLETED" statusDate="2026-11-20 14:00:00.000" changeByUserLoginId="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L054" inventoryCountId="CC_DEMO_5" itemSeqId="00001" statusId="INV_CNTI_CREATED" statusDate="2026-11-18 08:00:00.000" changeByUserLoginId="admin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L056" inventoryCountId="CC_DEMO_5" itemSeqId="00001" statusId="INV_CNTI_ASSIGNED" statusDate="2026-11-18 08:10:00.000" changeByUserLoginId="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L057" inventoryCountId="CC_DEMO_5" itemSeqId="00001" statusId="INV_CNTI_IN_PROGRESS" statusDate="2026-11-20 09:00:00.000" changeByUserLoginId="ltdadmin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L058" inventoryCountId="CC_DEMO_5" itemSeqId="00001" statusId="INV_CNTI_COMPLETED" statusDate="2026-11-20 09:10:00.000" changeByUserLoginId="ltdadmin" changeReason="Auto-completed: zero variance"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L059" inventoryCountId="CC_DEMO_5" itemSeqId="00002" statusId="INV_CNTI_CREATED" statusDate="2026-11-18 08:00:00.000" changeByUserLoginId="admin"/>
-    <InventoryCountStatus countStatusId="CC_DEMO_L061" inventoryCountId="CC_DEMO_5" itemSeqId="00002" statusId="INV_CNTI_ASSIGNED" statusDate="2026-11-18 08:10:00.000" changeByUserLoginId="admin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L062" inventoryCountId="CC_DEMO_5" itemSeqId="00002" statusId="INV_CNTI_IN_PROGRESS" statusDate="2026-11-20 09:15:00.000" changeByUserLoginId="flexadmin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L063" inventoryCountId="CC_DEMO_5" itemSeqId="00002" statusId="INV_CNTI_SUBMITTED" statusDate="2026-11-20 09:30:00.000" changeByUserLoginId="flexadmin"/>
     <InventoryCountStatus countStatusId="CC_DEMO_L064" inventoryCountId="CC_DEMO_5" itemSeqId="00002" statusId="INV_CNTI_REJECTED" statusDate="2026-11-20 13:00:00.000" changeByUserLoginId="admin" changeReason="Count deemed invalid, not a real quantity change"/>

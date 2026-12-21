@@ -28,9 +28,9 @@ import org.apache.ofbiz.entity.condition.EntityOperator
 /*
  * Data preparation for the Review Count screen: the Count Items waiting for a Supervisor's decision.
  *
- * By default the list holds the submitted items; the Supervisor can switch it to the rejected ones, which can still be sent
- * to recount. Only items of a Cycle Count that is approved or in review are listed. Each row is enriched with what the
- * decision needs and the entity does not store: the product name, the variance between counted and system quantity, the
+ * By default the list holds the submitted items; the Supervisor can switch it to the rejected ones. Only items of a Cycle
+ * Count that is approved or in review are listed. Each row is enriched with what the decision needs and the entity does
+ * not store: the product name, the variance between counted and system quantity, the
  * quantity on hand right now, and when the item was submitted. The list is ordered by that submitted date, latest first.
  */
 
