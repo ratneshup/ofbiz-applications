@@ -24,13 +24,13 @@ under the License.
     <menu name="CycleCountTabBar" extends="CommonTabBarMenu" extends-resource="component://common/widget/CommonMenus.xml">
         <menu-item name="CreateCycleCount" title="${uiLabelMap.ProductCycleCountCreate}">
             <condition>
-                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                <if-has-permission permission="FACILITY" action="_CREATE"/>
             </condition>
             <link target="CreateInventoryCount"/>
         </menu-item>
         <menu-item name="ReviewCycleCount" title="${uiLabelMap.ProductReviewCount}">
             <condition>
-                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                <if-has-permission permission="FACILITY" action="_VIEW"/>
             </condition>
             <link target="ReviewCycleCount"/>
         </menu-item>
@@ -41,7 +41,7 @@ under the License.
           selected-menuitem-context-field-name="subTabButtonItem">
         <menu-item name="ManageCount" title="${uiLabelMap.ProductManageCount}">
             <condition>
-                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                <if-has-permission permission="FACILITY" action="_VIEW"/>
             </condition>
             <link target="ViewInventoryCount">
                 <parameter param-name="inventoryCountId" from-field="parameters.inventoryCountId"/>
@@ -51,7 +51,7 @@ under the License.
         <menu-item name="AddItems" title="${uiLabelMap.ProductCycleCountAddItems}">
             <condition>
                 <and>
-                    <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                    <if-has-permission permission="FACILITY" action="_CREATE"/>
                     <if-compare field="inventoryCount.statusId" operator="equals" value="INV_COUNT_CREATED"/>
                 </and>
             </condition>
@@ -62,7 +62,7 @@ under the License.
         <menu-item name="ExportCount" title="${uiLabelMap.ProductExportCount}">
             <condition>
                 <and>
-                    <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                    <if-has-permission permission="FACILITY" action="_UPDATE"/>
                     <or>
                         <if-compare field="inventoryCount.statusId" operator="equals" value="INV_COUNT_APPROVED"/>
                         <if-compare field="inventoryCount.statusId" operator="equals" value="INV_COUNT_REVIEW"/>

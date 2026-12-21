@@ -34,7 +34,7 @@ under the License.
         <menu-item name="shipment" title="${uiLabelMap.ProductShipments}"><link target="FindShipment"/></menu-item>
         <menu-item name="inventoryCycleCount" title="${uiLabelMap.ProductInventoryCycleCount}">
             <condition>
-                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                <if-has-permission permission="FACILITY" action="_VIEW"/>
             </condition>
             <link target="FindInventoryCycleCount"/>
         </menu-item>
@@ -61,7 +61,7 @@ under the License.
         <menu-item name="shipment" title="${uiLabelMap.ProductShipments}"><link target="/facility/control/FindShipment" url-mode="inter-app"/></menu-item>
         <menu-item name="inventoryCycleCount" title="${uiLabelMap.ProductInventoryCycleCount}">
             <condition>
-                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                <if-has-permission permission="FACILITY" action="_VIEW"/>
             </condition>
             <link target="/facility/control/FindInventoryCycleCount" url-mode="inter-app"/>
         </menu-item>

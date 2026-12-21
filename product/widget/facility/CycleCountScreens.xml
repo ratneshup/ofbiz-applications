@@ -32,7 +32,7 @@ under the License.
                     <decorator-section name="pre-body">
                         <section>
                             <condition>
-                                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                                <if-has-permission permission="FACILITY" action="_VIEW"/>
                             </condition>
                             <widgets>
                                 <include-menu name="CycleCountTabBar" location="component://product/widget/facility/CycleCountMenus.xml"/>
@@ -50,13 +50,13 @@ under the License.
                     <decorator-section name="body">
                         <section>
                             <condition>
-                                <if-has-permission permission="CYCLECOUNT" action="${cycleCountAction}"/>
+                                <if-has-permission permission="FACILITY" action="${cycleCountAction}"/>
                             </condition>
                             <widgets>
                                 <decorator-section-include name="body"/>
                             </widgets>
                             <fail-widgets>
-                                <label style="h3">${uiLabelMap.ProductCycleCountManagerPermissionError}</label>
+                                <label style="h3">${uiLabelMap.ProductCycleCountPermissionError}</label>
                             </fail-widgets>
                         </section>
                     </decorator-section>
@@ -72,6 +72,8 @@ under the License.
             <actions>
                 <set field="titleProperty" value="ProductInventoryCycleCount"/>
                 <set field="headerItem" value="inventoryCycleCount"/>
+                <!-- Only a Facility administrator passes this check, and an administrator is never sent here, so the page
+                     always ends in the permission message. -->
                 <set field="cycleCountAction" value="_ADMIN"/>
             </actions>
             <widgets>
@@ -85,12 +87,12 @@ under the License.
     <screen name="FindInventoryCycleCount">
         <section>
             <condition>
-                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                <if-has-permission permission="FACILITY" action="_VIEW"/>
             </condition>
             <actions>
                 <set field="titleProperty" value="ProductInventoryCycleCount"/>
                 <set field="headerItem" value="inventoryCycleCount"/>
-                <set field="cycleCountAction" value="_ADMIN"/>
+                <set field="cycleCountAction" value="_VIEW"/>
                 <set field="viewIndex" from-field="parameters.VIEW_INDEX" type="Integer" default-value="0"/>
                 <set field="viewSizeDefaultValue" value="${groovy: modelTheme.getDefaultViewSize()}" type="Integer"/>
                 <set field="viewSize" from-field="parameters.VIEW_SIZE" type="Integer" default-value="${viewSizeDefaultValue}"/>
@@ -118,13 +120,13 @@ under the License.
     <screen name="CreateInventoryCount">
         <section>
             <condition>
-                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                <if-has-permission permission="FACILITY" action="_CREATE"/>
             </condition>
             <actions>
                 <set field="titleProperty" value="ProductCycleCountCreate"/>
                 <set field="headerItem" value="inventoryCycleCount"/>
                 <set field="tabButtonItem" value="CreateCycleCount"/>
-                <set field="cycleCountAction" value="_ADMIN"/>
+                <set field="cycleCountAction" value="_CREATE"/>
                 <!-- Pre-fill the due date (end of today): the date widget only fills its real value when a date is picked,
                      so a blank field made the form post no due date at all. -->
                 <set field="parameters.dueDate" from-field="parameters.dueDate" default-value="${groovy: String.format('%tF 23:59:00.000', nowTimestamp)}"/>
@@ -147,14 +149,14 @@ under the License.
     <screen name="ViewInventoryCount">
         <section>
             <condition>
-                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                <if-has-permission permission="FACILITY" action="_VIEW"/>
             </condition>
             <actions>
                 <set field="titleProperty" value="ProductManageCount"/>
                 <set field="headerItem" value="inventoryCycleCount"/>
                 <set field="cycleCountDetailMenu" value="Y"/>
                 <set field="subTabButtonItem" value="ManageCount"/>
-                <set field="cycleCountAction" value="_ADMIN"/>
+                <set field="cycleCountAction" value="_VIEW"/>
                 <script location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/ViewInventoryCount.groovy"/>
             </actions>
             <widgets>
@@ -228,14 +230,14 @@ under the License.
     <screen name="EditInventoryCountItemQuantity">
         <section>
             <condition>
-                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                <if-has-permission permission="FACILITY" action="_UPDATE"/>
             </condition>
             <actions>
                 <set field="titleProperty" value="ProductCycleCountEditQuantity"/>
                 <set field="headerItem" value="inventoryCycleCount"/>
                 <set field="cycleCountDetailMenu" value="Y"/>
                 <set field="subTabButtonItem" value="ManageCount"/>
-                <set field="cycleCountAction" value="_ADMIN"/>
+                <set field="cycleCountAction" value="_UPDATE"/>
                 <set field="itemSeqId" from-field="parameters.itemSeqId"/>
                 <entity-one entity-name="InventoryCount" value-field="inventoryCount"/>
                 <entity-one entity-name="InventoryCountItem" value-field="inventoryCountItem"/>
@@ -270,14 +272,14 @@ under the License.
     <screen name="AddInventoryCountItems">
         <section>
             <condition>
-                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                <if-has-permission permission="FACILITY" action="_CREATE"/>
             </condition>
             <actions>
                 <set field="titleProperty" value="ProductCycleCountAddItems"/>
                 <set field="headerItem" value="inventoryCycleCount"/>
                 <set field="cycleCountDetailMenu" value="Y"/>
                 <set field="subTabButtonItem" value="AddItems"/>
-                <set field="cycleCountAction" value="_ADMIN"/>
+                <set field="cycleCountAction" value="_CREATE"/>
                 <set field="viewIndex" from-field="parameters.VIEW_INDEX" type="Integer" default-value="0"/>
                 <set field="viewSizeDefaultValue" value="${groovy: modelTheme.getDefaultViewSize()}" type="Integer"/>
                 <set field="viewSize" from-field="parameters.VIEW_SIZE" type="Integer" default-value="${viewSizeDefaultValue}"/>
@@ -331,13 +333,13 @@ under the License.
     <screen name="ReviewCycleCount">
         <section>
             <condition>
-                <if-has-permission permission="CYCLECOUNT" action="_ADMIN"/>
+                <if-has-permission permission="FACILITY" action="_VIEW"/>
             </condition>
             <actions>
                 <set field="titleProperty" value="ProductReviewCount"/>
                 <set field="headerItem" value="inventoryCycleCount"/>
                 <set field="tabButtonItem" value="ReviewCycleCount"/>
-                <set field="cycleCountAction" value="_ADMIN"/>
+                <set field="cycleCountAction" value="_VIEW"/>
                 <set field="viewIndex" from-field="parameters.VIEW_INDEX" type="Integer" default-value="0"/>
                 <set field="viewSizeDefaultValue" value="${groovy: modelTheme.getDefaultViewSize()}" type="Integer"/>
                 <set field="viewSize" from-field="parameters.VIEW_SIZE" type="Integer" default-value="${viewSizeDefaultValue}"/>

@@ -27,10 +27,6 @@ under the License.
          status. Inventory items are not
          adjusted: this data only populates the InventoryCount, InventoryCountItem and InventoryCountStatus tables. -->
 
-    <!-- The demo admin is the Supervisor: every Cycle Count screen and service needs CYCLECOUNT_ADMIN, which the
-         Cycle Count Manager group holds -->
-    <UserLoginSecurityGroup userLoginId="admin" groupId="CYCLECOUNT_MANAGER" fromDate="2001-05-13 12:00:00.0"/>
-
     <!-- Aisle LL Weekly Count -->
     <InventoryCount inventoryCountId="CC_DEMO_1" countName="Aisle LL Weekly Count" facilityId="WebStoreWarehouse" statusId="INV_COUNT_REVIEW" createdDate="2026-12-02 08:00:00.000" dueDate="2026-12-02 23:59:00.000" createdByUserLogin="admin"/>
     <InventoryCountItem inventoryCountId="CC_DEMO_1" itemSeqId="00001" statusId="INV_CNTI_SUBMITTED" locationSeqId="TLTLTLLL01" productId="GZ-2644" inventoryItemId="9001" quantity="4.000000" systemQuantityOnHand="5.000000" countedByUserLogin="flexadmin" createdDate="2026-12-02 08:00:00.000" createdByUserLogin="admin"/>

@@ -24,14 +24,6 @@ under the License.
     <vendor>OFBiz</vendor>
     <version>1.0</version>
 
-    <!-- Permission Services -->
-    <service name="inventoryCountManagerPermission" engine="groovy"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountPermissionServices.groovy"
-            invoke="inventoryCountManagerPermission">
-        <description>Permission check for Cycle Count services reserved to Managers (CYCLECOUNT_ADMIN)</description>
-        <implements service="permissionInterface"/>
-    </service>
-
     <!-- InventoryCount (Cycle Count header).
          The status is owned by the Cycle Count workflow services, so that every header transition goes through
          StatusValidChange and writes an InventoryCountStatus audit row. There is no update service in phase 1 (editing the
@@ -42,7 +34,7 @@ under the License.
         <description>Create an empty Inventory Count (the header only) in INV_COUNT_CREATED status, with its Created status
             row. The status is not an input, so a count cannot be created in any other status. Items are added to it in a
             separate step</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="CREATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="CREATE"/>
         <attribute name="facilityId" type="String" mode="IN" optional="false"/>
         <attribute name="countName" type="String" mode="IN" optional="true"/>
         <attribute name="dueDate" type="Timestamp" mode="IN" optional="false"/>
@@ -60,7 +52,7 @@ under the License.
             no counter: status, counted-by user and quantities are written by the workflow services. Fails when the
             count is finished, when the inventory item is not a non-serialized one of the count's facility and product, or
             when it is open in another count</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="CREATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="CREATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="productId" type="String" mode="IN" optional="false"/>
         <attribute name="inventoryItemId" type="String" mode="IN" optional="false"/>
@@ -78,21 +70,21 @@ under the License.
         <description>Add one non-serialized inventory item of the count's facility to a draft Inventory Count as a Count Item,
             left as Created. Fails when the inventory is already in an open count, has no location or has
             no stock on hand</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="inventoryItemId" type="String" mode="IN" optional="false"/>
         <attribute name="itemSeqId" type="String" mode="OUT" optional="false"/>
     </service>
 
     <!-- Status helpers: every Cycle Count and Count Item transition goes through these (validated, atomic, audited).
-         They are building blocks for the workflow services. Like every Cycle Count service they require CYCLECOUNT_ADMIN, and
+         They are building blocks for the workflow services. Like every Cycle Count service they require the Facility permission (FACILITY_UPDATE), and
          they validate the transition but not whom the Manager acts for. -->
     <service name="changeInventoryCountStatus" engine="groovy" auth="true"
             location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountStatusServices.groovy"
             invoke="changeInventoryCountStatus">
         <description>Move an Inventory Count to another status. The change must be a valid StatusValidChange transition, is
             applied only while the count is still in the status that was read, and writes an InventoryCountStatus row</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="statusId" type="String" mode="IN" optional="false"/>
         <attribute name="expectedStatusId" type="String" mode="IN" optional="true">
@@ -108,7 +100,7 @@ under the License.
             quantity, systemQuantityOnHand, physicalInventoryId or comments in the same atomic write. Only the workflow fields
             listed here can change with a status, and a field that is not given is left as it is. The change must be a valid
             StatusValidChange transition, writes an InventoryCountStatus row, and lets the count advance to review</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="itemSeqId" type="String" mode="IN" optional="false"/>
         <attribute name="statusId" type="String" mode="IN" optional="false"/>
@@ -128,7 +120,7 @@ under the License.
             invoke="advanceInventoryCountToReview">
         <description>Advance an approved Inventory Count to review once none of its items is still created or
             in progress. A count that is not approved is left as it is, so the advance is one-way</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="advanced" type="Boolean" mode="OUT" optional="false"/>
     </service>
@@ -137,7 +129,7 @@ under the License.
             invoke="stampProductFacilityLocationCountDate">
         <description>Record the date a product was last counted at a facility location, creating the ProductFacilityLocation
             row when the combination has none yet</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="productId" type="String" mode="IN" optional="false"/>
         <attribute name="facilityId" type="String" mode="IN" optional="false"/>
         <attribute name="locationSeqId" type="String" mode="IN" optional="false"/>
@@ -153,7 +145,7 @@ under the License.
         <description>Accept a submitted Count Item: post the Physical Inventory adjustment that brings the inventory item to
             the counted quantity (reason Cycle Count), complete the item and stamp the last-counted date of the product at the
             location. Nothing is posted when the inventory already matches the counted quantity</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="itemSeqId" type="String" mode="IN" optional="false"/>
         <attribute name="changeReason" type="String" mode="IN" optional="true"/>
@@ -169,7 +161,7 @@ under the License.
             of rejecting it. The on-hand snapshot taken at submit is kept, so the variance follows the new
             quantity. A reason is required, and the old quantity, the new one, the reason and the user are recorded in the
             item's audit log. The item stays Submitted and no inventory is adjusted</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="itemSeqId" type="String" mode="IN" optional="false"/>
         <attribute name="quantity" type="BigDecimal" mode="IN" optional="false">
@@ -184,7 +176,7 @@ under the License.
             invoke="rejectInventoryCountItem">
         <description>Reject a submitted Count Item: close it with no adjustment. A rejected count leaves no last-counted date
             on the location</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="itemSeqId" type="String" mode="IN" optional="false"/>
         <attribute name="changeReason" type="String" mode="IN" optional="true"/>
@@ -197,7 +189,7 @@ under the License.
         <description>Submit the quantity counted for a created or in-progress Count Item, together with a fresh snapshot of the
             quantity on hand. An exact match completes the item at once (no adjustment); any variance sends it to the
             Supervisor as submitted. A created item is started and submitted in one step</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="itemSeqId" type="String" mode="IN" optional="false"/>
         <attribute name="quantity" type="BigDecimal" mode="IN" optional="false">
@@ -216,7 +208,7 @@ under the License.
         <description>Build the CSV of the Count Items of an Inventory Count that are still waiting to be counted (created
             or in progress): keys, product, location, container ID and an empty counted quantity column. The
             system quantity is left out on purpose, so the count stays blind</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="csvContent" type="String" mode="OUT" optional="false"/>
         <attribute name="fileName" type="String" mode="OUT" optional="false"/>
@@ -230,7 +222,7 @@ under the License.
             stays open for the whole file). A row that cannot be applied is skipped and reported with
             its reason while the others are still applied. Only created and in-progress items are submitted, and only while the
             Inventory Count is approved or in review</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="uploadedFile" type="java.nio.ByteBuffer" mode="IN" optional="true">
             <description>The CSV file, as the uploaded bytes (the type OFBiz's other CSV imports use). It is optional so that a missing
@@ -252,7 +244,7 @@ under the License.
             invoke="approveInventoryCount">
         <description>Approve a draft Inventory Count: it becomes approved, which opens its items for counting and closes it to new
             items. A count with no items cannot be approved</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="changeReason" type="String" mode="IN" optional="true"/>
         <attribute name="itemCount" type="Integer" mode="OUT" optional="false"/>
@@ -264,7 +256,7 @@ under the License.
         <description>Cancel an Inventory Count that is not yet finished (draft, approved or in review): the count is cancelled and
             so is every item that has no outcome yet, while items already completed or rejected keep theirs.
             No inventory is adjusted. The item changes are recorded under the user who cancelled the count</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="changeReason" type="String" mode="IN" optional="true"/>
         <attribute name="cancelledCount" type="Integer" mode="OUT" optional="false"/>
@@ -276,7 +268,7 @@ under the License.
         <description>Cancel one Inventory Count Item that has not been submitted yet (created or in progress) in a count
             that is draft, approved or in review. A submitted item has a counted quantity and is rejected, not cancelled. The inventory
             of a cancelled item can be added to another count</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="itemSeqId" type="String" mode="IN" optional="false"/>
         <attribute name="changeReason" type="String" mode="IN" optional="true"/>
@@ -288,7 +280,7 @@ under the License.
         <description>Complete an Inventory Count that is in review: allowed only when it has items and every item has an outcome
             (completed, rejected or cancelled). Only the count's status changes; the items are left as they
             are and no inventory is adjusted</description>
-        <permission-service service-name="inventoryCountManagerPermission" main-action="UPDATE"/>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="changeReason" type="String" mode="IN" optional="true"/>
         <attribute name="itemCount" type="Integer" mode="OUT" optional="false"/>

@@ -6618,8 +6618,8 @@
     <property key="ProductCycleCountContainerId">
         <value xml:lang="en">Container ID</value>
     </property>
-    <property key="ProductCycleCountManagerPermissionError">
-        <value xml:lang="en">You do not have permission to manage Inventory Cycle Counts (CYCLECOUNT_ADMIN required).</value>
+    <property key="ProductCycleCountPermissionError">
+        <value xml:lang="en">You do not have permission to use this Inventory Cycle Count page (the Facility permission is required).</value>
     </property>
     <property key="ProductCycleCountMatches">
         <value xml:lang="en">Matching inventory</value>
