@@ -98,7 +98,7 @@ Map createInventoryCountItem() {
     require(!otherCountId, 'ProductUiLabels', 'ProductCycleCountReasonInOpenCount', [inventoryCountId: otherCountId])
     GenericValue item = makeValue('InventoryCountItem', [inventoryCountId: inventoryCount.inventoryCountId,
             statusId: 'INV_CNTI_CREATED', locationSeqId: parameters.locationSeqId, productId: parameters.productId,
-            productIdentifier: parameters.productIdentifier, inventoryItemId: parameters.inventoryItemId,
+            inventoryItemId: parameters.inventoryItemId,
             comments: parameters.comments, createdDate: UtilDateTime.nowTimestamp(),
             createdByUserLogin: parameters.userLogin.userLoginId])
     delegator.setNextSubSeqId(item, 'itemSeqId', 5, 1)

@@ -5075,7 +5075,6 @@ under the License.
         <field name="statusId" type="id"/>
         <field name="locationSeqId" type="id"/>
         <field name="productId" type="id"/>
-        <field name="productIdentifier" type="description"/>
         <field name="inventoryItemId" type="id"/>
         <field name="quantity" type="fixed-point"/>
         <field name="systemQuantityOnHand" type="fixed-point"/>

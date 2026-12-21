@@ -186,8 +186,7 @@ Map recountInventoryCountItem() {
     require(!otherCountId, 'ProductUiLabels', 'ProductCycleCountReasonInOpenCount', [inventoryCountId: otherCountId])
 
     Map newItemResult = run(service: 'createInventoryCountItem', with: [inventoryCountId: item.inventoryCountId,
-            productId: item.productId, inventoryItemId: item.inventoryItemId, locationSeqId: item.locationSeqId,
-            productIdentifier: item.productIdentifier])
+            productId: item.productId, inventoryItemId: item.inventoryItemId, locationSeqId: item.locationSeqId])
     // The new item is linked to the one it supersedes and given to the same worker through the status service, so that
     // the assignment is a validated, audited step like any other.
     Map assignedFields = [parentItemSeqId: item.itemSeqId]

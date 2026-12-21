@@ -65,7 +65,6 @@ under the License.
         <attribute name="productId" type="String" mode="IN" optional="false"/>
         <attribute name="inventoryItemId" type="String" mode="IN" optional="false"/>
         <attribute name="locationSeqId" type="String" mode="IN" optional="false"/>
-        <attribute name="productIdentifier" type="String" mode="IN" optional="true"/>
         <attribute name="comments" type="String" mode="IN" optional="true"/>
         <attribute name="itemSeqId" type="String" mode="OUT" optional="false"/>
     </service>
