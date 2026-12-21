@@ -60,6 +60,8 @@ Map addInventoryCountItem() {
  * @return Map with the new inventoryCountId.
  */
 Map createInventoryCount() {
+    require(from('Facility').where('facilityId', parameters.facilityId).queryOne() as boolean, 'ProductUiLabels',
+            'ProductCycleCountFacilityNotFound', [facilityId: parameters.facilityId])
     GenericValue inventoryCount = makeValue('InventoryCount', [inventoryCountId: delegator.getNextSeqId('InventoryCount'),
             countName: parameters.countName, facilityId: parameters.facilityId, statusId: 'INV_COUNT_CREATED',
             dueDate: parameters.dueDate, createdDate: UtilDateTime.nowTimestamp(),

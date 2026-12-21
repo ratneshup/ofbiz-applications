@@ -6543,6 +6543,9 @@
     <property key="ProductCycleCountDueThru">
         <value xml:lang="en">Due Through</value>
     </property>
+    <property key="ProductCycleCountFacilityNotFound">
+        <value xml:lang="en">Facility ${facilityId} was not found.</value>
+    </property>
     <property key="ProductCycleCountFileTooLarge">
         <value xml:lang="en">The file is too large: the limit is 5 MB.</value>
     </property>
@@ -6566,9 +6569,6 @@
     </property>
     <property key="ProductCycleCountInventoryNotInFacility">
         <value xml:lang="en">Inventory item ${inventoryItemId} is not a non-serialized inventory item of the facility of this count.</value>
-    </property>
-    <property key="ProductCycleCountItem">
-        <value xml:lang="en">Item</value>
     </property>
     <property key="ProductCycleCountItemCancelled">
         <value xml:lang="en">Count item ${itemSeqId} of Inventory Count ${inventoryCountId} was cancelled.</value>
@@ -6744,17 +6744,11 @@
     <property key="ProductCycleCountSubmittedCounts">
         <value xml:lang="en">Submitted Counts</value>
     </property>
-    <property key="ProductCycleCountSubmittedDate">
-        <value xml:lang="en">Submitted</value>
-    </property>
     <property key="ProductCycleCountSystemLoginMissing">
         <value xml:lang="en">The system user login is missing, so the inventory adjustment cannot be posted.</value>
     </property>
     <property key="ProductCycleCountSystemQty">
         <value xml:lang="en">System Qty</value>
-    </property>
-    <property key="ProductCycleCountUpload">
-        <value xml:lang="en">Upload</value>
     </property>
     <property key="ProductCycleCountUploadClosed">
         <value xml:lang="en">Counts can only be uploaded while the count is approved or in review.</value>

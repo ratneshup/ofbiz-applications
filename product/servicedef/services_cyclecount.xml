@@ -206,7 +206,7 @@ under the License.
 
     <!-- Counting -->
     <service name="submitInventoryCountItem" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountWorkerServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountSubmitServices.groovy"
             invoke="submitInventoryCountItem">
         <description>Submit the quantity counted for a created, assigned or in-progress Count Item, together with a fresh snapshot of the
             quantity on hand. An exact match completes the item at once (no adjustment); any variance sends it to the

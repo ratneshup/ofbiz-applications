@@ -57,7 +57,8 @@ Map importInventoryCountCsv() {
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
     require(InventoryCountStatuses.COUNT_OPEN.contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountNotOpen',
-            [inventoryCountId: inventoryCount.inventoryCountId, statusId: inventoryCount.statusId])
+            [inventoryCountId: inventoryCount.inventoryCountId,
+             statusId: InventoryCountStatuses.describe(delegator, inventoryCount.statusId)])
 
     ByteBuffer fileBytes = parameters.uploadedFile
     require(fileBytes != null && fileBytes.hasRemaining(), 'ProductUiLabels', 'ProductCycleCountNoFile')

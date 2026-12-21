@@ -50,7 +50,8 @@ Map submitInventoryCountItem() {
             [itemSeqId: item.itemSeqId, statusId: InventoryCountStatuses.describe(delegator, item.statusId)])
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', item.inventoryCountId).queryOne()
     require(InventoryCountStatuses.COUNT_OPEN.contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountNotOpen',
-            [inventoryCountId: inventoryCount.inventoryCountId, statusId: inventoryCount.statusId])
+            [inventoryCountId: inventoryCount.inventoryCountId,
+             statusId: InventoryCountStatuses.describe(delegator, inventoryCount.statusId)])
     GenericValue inventoryItem = from('InventoryItem').where('inventoryItemId', item.inventoryItemId).queryOne()
     require(inventoryItem as boolean, 'ProductUiLabels', 'ProductCycleCountNothingToAccept', itemKey)
 

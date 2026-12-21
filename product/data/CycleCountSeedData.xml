@@ -21,6 +21,23 @@ under the License.
 <entity-engine-xml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="https://ofbiz.apache.org/dtds/entity-engine-xml.xsd">
 
+    <!-- CycleCount Feature Seed Data -->
+
+    <!-- Inventory Cycle Count security.
+         CYCLECOUNT_ADMIN is the Manager-level permission that every Cycle Count screen and service requires. -->
+    <SecurityPermission description="Manager operations in Inventory Cycle Count (create, assign, review, cancel, complete)." permissionId="CYCLECOUNT_ADMIN"/>
+
+    <SecurityGroup groupId="CYCLECOUNT_MANAGER" description="Inventory Cycle Count managers."/>
+    <SecurityGroupPermission groupId="CYCLECOUNT_MANAGER" permissionId="CYCLECOUNT_ADMIN" fromDate="2001-05-13 12:00:00.0"/>
+    <!-- What a manager needs besides CYCLECOUNT_ADMIN: the Facility app only opens for OFBTOOLS_VIEW and FACILITY_VIEW, and
+         accepting a variance adjusts stock, which requires FACILITY_CREATE (or CATALOG_CREATE). -->
+    <SecurityGroupPermission groupId="CYCLECOUNT_MANAGER" permissionId="OFBTOOLS_VIEW" fromDate="2001-05-13 12:00:00.0"/>
+    <SecurityGroupPermission groupId="CYCLECOUNT_MANAGER" permissionId="FACILITY_VIEW" fromDate="2001-05-13 12:00:00.0"/>
+    <SecurityGroupPermission groupId="CYCLECOUNT_MANAGER" permissionId="FACILITY_CREATE" fromDate="2001-05-13 12:00:00.0"/>
+
+    <!-- add admin to SUPER permission group -->
+    <SecurityGroupPermission groupId="SUPER" permissionId="CYCLECOUNT_ADMIN" fromDate="2001-05-13 12:00:00.0"/>
+
     <!-- Inventory Cycle Count status model.
          Count Item status IDs are prefixed INV_CNTI_ because the generic ITEM_* IDs (ITEM_CREATED, ITEM_COMPLETED,
          ITEM_REJECTED, ITEM_CANCELLED) already belong to ORDER_ITEM_STATUS and StatusItem is keyed on statusId alone. -->
@@ -65,4 +82,9 @@ under the License.
     <StatusValidChange statusId="INV_CNTI_SUBMITTED" statusIdTo="INV_CNTI_CANCELLED" transitionName="Cancel"/>
     <StatusValidChange statusId="INV_CNTI_REJECTED" statusIdTo="INV_CNTI_RECOUNT" transitionName="Recount"/>
 
+    <!-- "Cycle Count" adjustment reason. OFBiz keeps every inventory variance reason as a matching pair sharing one ID:
+         a VarianceReason row (InventoryItemVariance.varianceReasonId) and an IID_REASON Enumeration row
+         (InventoryItemDetail.reasonEnumId, which the adjustment service fills from varianceReasonId). -->
+    <VarianceReason varianceReasonId="VAR_CYCLE_COUNT" description="Cycle Count"/>
+    <Enumeration enumId="VAR_CYCLE_COUNT" enumTypeId="IID_REASON" enumCode="VAR_CYCLE_COUNT" sequenceId="09" description="Cycle Count"/>
 </entity-engine-xml>

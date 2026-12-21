@@ -47,14 +47,17 @@ import java.sql.Timestamp
  * @return Map with the physicalInventoryId (absent when nothing needed adjusting) and the quantityOnHandVar.
  */
 Map acceptInventoryCountItem() {
+    // The count is locked before the item is read, so that a correction of its quantity made at the same time cannot slip in
+    // between the read and the adjustment.
+    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
     Map itemKey = [inventoryCountId: parameters.inventoryCountId, itemSeqId: parameters.itemSeqId]
     GenericValue item = from('InventoryCountItem').where(itemKey).queryOne()
     require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)
     require(item.statusId == 'INV_CNTI_SUBMITTED', 'ProductUiLabels', 'ProductCycleCountNotSubmitted',
             [itemSeqId: item.itemSeqId, statusId: InventoryCountStatuses.describe(delegator, item.statusId)])
     GenericValue acceptor = parameters.userLogin
-    require(acceptor.partyId as boolean, 'ProductUiLabels', 'ProductCycleCountAcceptorPartyMissing',
-            [userLoginId: acceptor.userLoginId])
+    // Taken after the count, as the guard requires, and before the on-hand quantity is read for the check below.
+    InventoryCountGuard.serializeInventoryItem(delegator, item.inventoryItemId)
     GenericValue inventoryItem = from('InventoryItem').where('inventoryItemId', item.inventoryItemId).queryOne()
     require(inventoryItem && item.quantity != null && item.systemQuantityOnHand != null, 'ProductUiLabels',
             'ProductCycleCountNothingToAccept', itemKey)
@@ -67,6 +70,9 @@ Map acceptInventoryCountItem() {
     Map fieldUpdates = [:]
     String physicalInventoryId = null
     if (quantityOnHandVar != BigDecimal.ZERO) {
+        // The party is only needed to record an adjustment, so an item with no variance can be accepted without one.
+        require(acceptor.partyId as boolean, 'ProductUiLabels', 'ProductCycleCountAcceptorPartyMissing',
+                [userLoginId: acceptor.userLoginId])
         require(security.hasEntityPermission('FACILITY', '_CREATE', acceptor) || security.hasEntityPermission('CATALOG', '_CREATE', acceptor),
                 'ProductUiLabels', 'ProductCycleCountAcceptNoStockPermission',
                 [userLoginId: acceptor.userLoginId, itemSeqId: item.itemSeqId])
@@ -100,11 +106,12 @@ Map acceptInventoryCountItem() {
  * @return Map with the standard success response.
  */
 Map rejectInventoryCountItem() {
+    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
     Map itemKey = [inventoryCountId: parameters.inventoryCountId, itemSeqId: parameters.itemSeqId]
     GenericValue item = from('InventoryCountItem').where(itemKey).queryOne()
     require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)
     require(item.statusId == 'INV_CNTI_SUBMITTED', 'ProductUiLabels', 'ProductCycleCountNotSubmitted',
-            [itemSeqId: item.itemSeqId, statusId: item.statusId])
+            [itemSeqId: item.itemSeqId, statusId: InventoryCountStatuses.describe(delegator, item.statusId)])
 
     run(service: 'changeInventoryCountItemStatus', with: [inventoryCountId: item.inventoryCountId,
             itemSeqId: item.itemSeqId, statusId: 'INV_CNTI_REJECTED', expectedStatusId: 'INV_CNTI_SUBMITTED',
@@ -166,10 +173,11 @@ Map recountInventoryCountItem() {
     GenericValue item = from('InventoryCountItem').where(itemKey).queryOne()
     require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)
     require(InventoryCountStatuses.ITEM_RECOUNTABLE.contains(item.statusId), 'ProductUiLabels', 'ProductCycleCountNotRecountable',
-            [itemSeqId: item.itemSeqId, statusId: item.statusId])
+            [itemSeqId: item.itemSeqId, statusId: InventoryCountStatuses.describe(delegator, item.statusId)])
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', item.inventoryCountId).queryOne()
     require(!InventoryCountStatuses.COUNT_CLOSED.contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountClosed',
-            [inventoryCountId: inventoryCount.inventoryCountId, statusId: inventoryCount.statusId])
+            [inventoryCountId: inventoryCount.inventoryCountId,
+             statusId: InventoryCountStatuses.describe(delegator, inventoryCount.statusId)])
 
     // A rejected item is closed, so its inventory may have been added to another count since. Recounting it would then leave
     // the inventory open in two counts, and accepting both would post the same variance twice.

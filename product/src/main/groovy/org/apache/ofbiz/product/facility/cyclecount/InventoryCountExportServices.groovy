@@ -46,7 +46,8 @@ Map exportInventoryCountCsv() {
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
     // Counting starts at approval, and the upload of the filled-in file is accepted only from then on.
     require(InventoryCountStatuses.COUNT_OPEN.contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountNotOpen',
-            [inventoryCountId: inventoryCount.inventoryCountId, statusId: inventoryCount.statusId])
+            [inventoryCountId: inventoryCount.inventoryCountId,
+             statusId: InventoryCountStatuses.describe(delegator, inventoryCount.statusId)])
     List<GenericValue> items = from('InventoryCountItem')
             .where(EntityCondition.makeCondition([
                     EntityCondition.makeCondition('inventoryCountId', EntityOperator.EQUALS, inventoryCount.inventoryCountId),
@@ -56,19 +57,26 @@ Map exportInventoryCountCsv() {
     require(items as boolean, 'ProductUiLabels', 'ProductCycleCountNothingToExport',
             [inventoryCountId: inventoryCount.inventoryCountId])
 
+    // The ids are looked up in chunks, so that a count with many items stays under the limit a database puts on the values
+    // of one IN condition.
+    int chunkSize = 500
     Map<String, String> productNames = [:]
-    List<GenericValue> products = from('Product')
-            .where(EntityCondition.makeCondition('productId', EntityOperator.IN, items*.productId.unique()))
-            .select('productId', 'internalName').queryList()
-    products.each { GenericValue product ->
-        productNames[product.productId] = product.internalName
+    items*.productId.unique().collate(chunkSize).each { List<String> productIds ->
+        List<GenericValue> products = from('Product')
+                .where(EntityCondition.makeCondition('productId', EntityOperator.IN, productIds))
+                .select('productId', 'internalName').queryList()
+        products.each { GenericValue product ->
+            productNames[product.productId] = product.internalName
+        }
     }
     Map<String, String> containers = [:]
-    List<GenericValue> inventoryItems = from('InventoryItem')
-            .where(EntityCondition.makeCondition('inventoryItemId', EntityOperator.IN, items*.inventoryItemId.unique()))
-            .select('inventoryItemId', 'containerId').queryList()
-    inventoryItems.each { GenericValue inventoryItem ->
-        containers[inventoryItem.inventoryItemId] = inventoryItem.containerId
+    items*.inventoryItemId.unique().collate(chunkSize).each { List<String> inventoryItemIds ->
+        List<GenericValue> inventoryItems = from('InventoryItem')
+                .where(EntityCondition.makeCondition('inventoryItemId', EntityOperator.IN, inventoryItemIds))
+                .select('inventoryItemId', 'containerId').queryList()
+        inventoryItems.each { GenericValue inventoryItem ->
+            containers[inventoryItem.inventoryItemId] = inventoryItem.containerId
+        }
     }
 
     StringWriter writer = new StringWriter()

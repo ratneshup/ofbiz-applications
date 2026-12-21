@@ -26,7 +26,7 @@ import org.apache.ofbiz.entity.util.EntityQuery
  * that a rule such as "no further work is expected on this item" is the same everywhere it is applied.
  *
  * The lists are immutable. The status ids are those of the INV_COUNT_STTS and INV_CNTI_STTS status types (see
- * CycleCountStatusSeedData.xml).
+ * CycleCountSeedData.xml).
  */
 final class InventoryCountStatuses {
 
