@@ -120,7 +120,7 @@ under the License.
             location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
             invoke="changeInventoryCountItemStatus">
         <description>Move an Inventory Count Item to another status, optionally setting countedByUserLogin,
-            quantity, systemQuantityOnHand, physicalInventoryId or comments in the same atomic write. Only the workflow fields
+            quantity, systemQuantityOnHand, submittedDate, physicalInventoryId or comments in the same atomic write. Only the workflow fields
             listed here can change with a status, and a field that is not given is left as it is. The change must be a valid
             StatusValidChange transition, writes an InventoryCountStatus row, and lets the count advance to review</description>
         <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
@@ -133,6 +133,7 @@ under the License.
         <attribute name="countedByUserLogin" type="String" mode="IN" optional="true"/>
         <attribute name="quantity" type="BigDecimal" mode="IN" optional="true"/>
         <attribute name="systemQuantityOnHand" type="BigDecimal" mode="IN" optional="true"/>
+        <attribute name="submittedDate" type="Timestamp" mode="IN" optional="true"/>
         <attribute name="physicalInventoryId" type="String" mode="IN" optional="true"/>
         <attribute name="comments" type="String" mode="IN" optional="true"/>
         <attribute name="changeReason" type="String" mode="IN" optional="true"/>

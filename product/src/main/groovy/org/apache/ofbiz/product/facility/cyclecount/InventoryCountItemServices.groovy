@@ -60,7 +60,8 @@ Map submitInventoryCountItem() {
 
     BigDecimal systemQuantity = inventoryItem.quantityOnHandTotal ?: BigDecimal.ZERO
     BigDecimal variance = counted - systemQuantity
-    Map fieldUpdates = [quantity: counted, systemQuantityOnHand: systemQuantity, countedByUserLogin: parameters.userLogin.userLoginId]
+    Map fieldUpdates = [quantity: counted, systemQuantityOnHand: systemQuantity, countedByUserLogin: parameters.userLogin.userLoginId,
+            submittedDate: UtilDateTime.nowTimestamp()]
     boolean exactMatch = variance == BigDecimal.ZERO
     String outcomeStatusId = exactMatch ? 'INV_CNTI_COMPLETED' : 'INV_CNTI_SUBMITTED'
     run(service: 'changeInventoryCountItemStatus', with: [inventoryCountId: item.inventoryCountId,

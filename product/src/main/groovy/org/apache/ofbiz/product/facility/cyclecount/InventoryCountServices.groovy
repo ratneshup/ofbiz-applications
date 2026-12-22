@@ -301,5 +301,5 @@ private void requireTransition(String currentStatusId, String newStatusId, Strin
  * @return the field names
  */
 private List<String> updatableItemFields() {
-    return ['countedByUserLogin', 'quantity', 'systemQuantityOnHand', 'physicalInventoryId', 'comments']
+    return ['countedByUserLogin', 'quantity', 'systemQuantityOnHand', 'submittedDate', 'physicalInventoryId', 'comments']
 }
