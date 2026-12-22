@@ -103,7 +103,7 @@ under the License.
          They are building blocks for the workflow services. Like every Cycle Count service they require the Facility permission (FACILITY_UPDATE), and
          they validate the transition but not whom the Manager acts for. -->
     <service name="changeInventoryCountStatus" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountStatusServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
             invoke="changeInventoryCountStatus">
         <description>Move an Inventory Count to another status. The change must be a valid StatusValidChange transition, is
             applied only while the count is still in the status that was read, and writes an InventoryCountStatus row</description>
@@ -117,7 +117,7 @@ under the License.
         <attribute name="previousStatusId" type="String" mode="OUT" optional="false"/>
     </service>
     <service name="changeInventoryCountItemStatus" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountStatusServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
             invoke="changeInventoryCountItemStatus">
         <description>Move an Inventory Count Item to another status, optionally setting countedByUserLogin,
             quantity, systemQuantityOnHand, physicalInventoryId or comments in the same atomic write. Only the workflow fields
@@ -139,7 +139,7 @@ under the License.
         <attribute name="previousStatusId" type="String" mode="OUT" optional="false"/>
     </service>
     <service name="advanceInventoryCountToReview" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountStatusServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
             invoke="advanceInventoryCountToReview">
         <description>Advance an approved Inventory Count to review once none of its items is still created or
             in progress. A count that is not approved is left as it is, so the advance is one-way</description>
@@ -148,7 +148,7 @@ under the License.
         <attribute name="advanced" type="Boolean" mode="OUT" optional="false"/>
     </service>
     <service name="stampProductFacilityLocationCountDate" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountStatusServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
             invoke="stampProductFacilityLocationCountDate">
         <description>Record the date a product was last counted at a facility location, creating the ProductFacilityLocation
             row when the combination has none yet</description>
@@ -163,7 +163,7 @@ under the License.
 
     <!-- Supervisor decisions on a submitted Count Item -->
     <service name="acceptInventoryCountItem" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountDecisionServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountItemServices.groovy"
             invoke="acceptInventoryCountItem">
         <description>Accept a submitted Count Item: post the Physical Inventory adjustment that brings the inventory item to
             the counted quantity (reason Cycle Count), complete the item and stamp the last-counted date of the product at the
@@ -178,7 +178,7 @@ under the License.
         <attribute name="quantityOnHandVar" type="BigDecimal" mode="OUT" optional="false"/>
     </service>
     <service name="updateInventoryCountItemQuantity" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountDecisionServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountItemServices.groovy"
             invoke="updateInventoryCountItemQuantity">
         <description>Correct the counted quantity of a Submitted Count Item while its Cycle Count is approved or in review, instead
             of rejecting it. The on-hand snapshot taken at submit is kept, so the variance follows the new
@@ -195,7 +195,7 @@ under the License.
         </attribute>
     </service>
     <service name="rejectInventoryCountItem" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountDecisionServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountItemServices.groovy"
             invoke="rejectInventoryCountItem">
         <description>Reject a submitted Count Item: close it with no adjustment. A rejected count leaves no last-counted date
             on the location</description>
@@ -207,7 +207,7 @@ under the License.
 
     <!-- Counting -->
     <service name="submitInventoryCountItem" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountSubmitServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountItemServices.groovy"
             invoke="submitInventoryCountItem">
         <description>Submit the quantity counted for a created or in-progress Count Item, together with a fresh snapshot of the
             quantity on hand. An exact match completes the item at once (no adjustment); any variance sends it to the
@@ -226,7 +226,7 @@ under the License.
 
     <!-- Export for counting away from the system -->
     <service name="exportInventoryCountCsv" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountExportServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountFileServices.groovy"
             invoke="exportInventoryCountCsv">
         <description>Build the CSV of the Count Items of an Inventory Count that are still waiting to be counted (created
             or in progress): keys, product, location, container ID and an empty counted quantity column. The
@@ -238,7 +238,7 @@ under the License.
         <attribute name="itemCount" type="Integer" mode="OUT" optional="false"/>
     </service>
     <service name="importInventoryCountCsv" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountImportServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountFileServices.groovy"
             invoke="importInventoryCountCsv" use-transaction="false">
         <description>Read the counted quantities of a CSV filled in away from the system (see exportInventoryCountCsv) and submit them,
             one Count Item per row, each row in a transaction of its own (the service itself runs in none, so that no transaction
@@ -263,7 +263,7 @@ under the License.
 
     <!-- Whole-count actions -->
     <service name="approveInventoryCount" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountLifecycleServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
             invoke="approveInventoryCount">
         <description>Approve a draft Inventory Count: it becomes approved, which opens its items for counting and closes it to new
             items. A count with no items cannot be approved</description>
@@ -274,7 +274,7 @@ under the License.
     </service>
 
     <service name="cancelInventoryCount" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountLifecycleServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
             invoke="cancelInventoryCount">
         <description>Cancel an Inventory Count that is not yet finished (draft, approved or in review): the count is cancelled and
             so is every item that has no outcome yet, while items already completed or rejected keep theirs.
@@ -286,7 +286,7 @@ under the License.
     </service>
 
     <service name="cancelInventoryCountItem" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountLifecycleServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
             invoke="cancelInventoryCountItem">
         <description>Cancel one Inventory Count Item that has not been submitted yet (created or in progress) in a count
             that is draft, approved or in review. A submitted item has a counted quantity and is rejected, not cancelled. The inventory
@@ -298,7 +298,7 @@ under the License.
     </service>
 
     <service name="completeInventoryCount" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountLifecycleServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
             invoke="completeInventoryCount">
         <description>Complete an Inventory Count that is in review: allowed only when it has items and every item has an outcome
             (completed, rejected or cancelled). Only the count's status changes; the items are left as they

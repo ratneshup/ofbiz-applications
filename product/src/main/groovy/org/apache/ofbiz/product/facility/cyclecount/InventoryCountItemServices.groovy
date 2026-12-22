@@ -24,10 +24,66 @@ import org.apache.ofbiz.entity.GenericValue
 import java.sql.Timestamp
 
 /*
- * The Supervisor's decisions on a submitted Count Item: Accept and Reject.
- * Each one is applied on its own and at once, regardless of the other items of the Cycle Count, and all of its writes
- * happen in one transaction: a failure part way leaves nothing behind.
+ * The services of one Count Item: submitting the quantity counted, and the Supervisor's decisions on it (accept, reject and
+ * correct the quantity). Each decision is applied on its own and at once, regardless of the other items of the Cycle Count,
+ * and all of its writes happen in one transaction: a failure part way leaves nothing behind.
  */
+
+/**
+ * Submit the quantity counted for a Count Item.
+ *
+ * The counted quantity is stored together with a fresh snapshot of the quantity on hand, taken now rather than when the
+ * item was created, because stock can legitimately move in between. Any variance between the two, however small, sends
+ * the item to the Supervisor as submitted. An exact match needs no decision: the item is completed at once, no adjustment
+ * is posted, and the last-counted date is stamped as an accepted count would.
+ *
+ * An item that is created but not yet started is started and submitted in one step, which is how a count made away from
+ * the system, on a printed list or a spreadsheet, is entered afterwards. Nothing was held while the counting happened, so
+ * stock that moved meanwhile shows up as variance.
+ *
+ * The count is credited to the user submitting it.
+ * @return Map with outcomeStatusId (INV_CNTI_SUBMITTED or INV_CNTI_COMPLETED), the variance and the on-hand snapshot.
+ */
+Map submitInventoryCountItem() {
+    Map itemKey = [inventoryCountId: parameters.inventoryCountId, itemSeqId: parameters.itemSeqId]
+    GenericValue item = from('InventoryCountItem').where(itemKey).queryOne()
+    require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)
+    BigDecimal counted = parameters.quantity
+    require(counted >= BigDecimal.ZERO, 'ProductUiLabels', 'ProductCycleCountInvalidQuantity', [itemSeqId: item.itemSeqId])
+    require(['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].contains(item.statusId), 'ProductUiLabels', 'ProductCycleCountNotSubmittable',
+            [itemSeqId: item.itemSeqId, statusId: InventoryCountWorker.describeStatus(delegator, item.statusId, parameters.locale)])
+    GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', item.inventoryCountId).queryOne()
+    require(['INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'].contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountNotOpen',
+            [inventoryCountId: inventoryCount.inventoryCountId,
+             statusId: InventoryCountWorker.describeStatus(delegator, inventoryCount.statusId, parameters.locale)])
+    GenericValue inventoryItem = from('InventoryItem').where('inventoryItemId', item.inventoryItemId).queryOne()
+    require(inventoryItem as boolean, 'ProductUiLabels', 'ProductCycleCountNothingToAccept', itemKey)
+
+    if (item.statusId != 'INV_CNTI_IN_PROGRESS') {
+        run(service: 'changeInventoryCountItemStatus', with: [inventoryCountId: item.inventoryCountId,
+                itemSeqId: item.itemSeqId, statusId: 'INV_CNTI_IN_PROGRESS', expectedStatusId: item.statusId,
+                changeReason: label('ProductUiLabels', 'ProductCycleCountStartedWithSubmit')])
+    }
+
+    BigDecimal systemQuantity = inventoryItem.quantityOnHandTotal ?: BigDecimal.ZERO
+    BigDecimal variance = counted - systemQuantity
+    Map fieldUpdates = [quantity: counted, systemQuantityOnHand: systemQuantity, countedByUserLogin: parameters.userLogin.userLoginId]
+    boolean exactMatch = variance == BigDecimal.ZERO
+    String outcomeStatusId = exactMatch ? 'INV_CNTI_COMPLETED' : 'INV_CNTI_SUBMITTED'
+    run(service: 'changeInventoryCountItemStatus', with: [inventoryCountId: item.inventoryCountId,
+            itemSeqId: item.itemSeqId, statusId: outcomeStatusId, expectedStatusId: 'INV_CNTI_IN_PROGRESS',
+            changeReason: exactMatch ? label('ProductUiLabels', 'ProductCycleCountAutoCompleteReason') : parameters.changeReason]
+            + fieldUpdates)
+    if (exactMatch) {
+        run(service: 'stampProductFacilityLocationCountDate', with: [productId: item.productId,
+                facilityId: inventoryCount.facilityId, locationSeqId: item.locationSeqId, countDate: UtilDateTime.nowTimestamp()])
+    }
+
+    return success('ProductUiLabels', exactMatch ? 'ProductCycleCountAutoCompleted' : 'ProductCycleCountSubmitted',
+            [itemSeqId: item.itemSeqId, inventoryCountId: item.inventoryCountId, counted: counted,
+             systemQuantity: systemQuantity, variance: variance],
+            [outcomeStatusId: outcomeStatusId, variance: variance, systemQuantityOnHand: systemQuantity])
+}
 
 /**
  * Accept a submitted Count Item: post the adjustment that brings the inventory item to the counted quantity, complete the
@@ -156,4 +212,3 @@ Map updateInventoryCountItemQuantity() {
     return success('ProductUiLabels', 'ProductCycleCountQuantityUpdated',
             [itemSeqId: item.itemSeqId, oldQuantity: oldQuantity, newQuantity: newQuantity], [:])
 }
-
