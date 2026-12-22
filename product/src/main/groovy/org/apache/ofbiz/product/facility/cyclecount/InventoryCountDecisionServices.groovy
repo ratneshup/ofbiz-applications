@@ -49,7 +49,7 @@ import java.sql.Timestamp
 Map acceptInventoryCountItem() {
     // The count is locked before the item is read, so that a correction of its quantity made at the same time cannot slip in
     // between the read and the adjustment.
-    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
+    InventoryCountWorker.serialize(delegator, parameters.inventoryCountId)
     Map itemKey = [inventoryCountId: parameters.inventoryCountId, itemSeqId: parameters.itemSeqId]
     GenericValue item = from('InventoryCountItem').where(itemKey).queryOne()
     require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)
@@ -57,7 +57,7 @@ Map acceptInventoryCountItem() {
             [itemSeqId: item.itemSeqId, statusId: InventoryCountWorker.describeStatus(delegator, item.statusId, parameters.locale)])
     GenericValue acceptor = parameters.userLogin
     // Taken after the count, as the guard requires, and before the on-hand quantity is read for the check below.
-    InventoryCountGuard.serializeInventoryItem(delegator, item.inventoryItemId)
+    InventoryCountWorker.serializeInventoryItem(delegator, item.inventoryItemId)
     GenericValue inventoryItem = from('InventoryItem').where('inventoryItemId', item.inventoryItemId).queryOne()
     require(inventoryItem && item.quantity != null && item.systemQuantityOnHand != null, 'ProductUiLabels',
             'ProductCycleCountNothingToAccept', itemKey)
@@ -106,7 +106,7 @@ Map acceptInventoryCountItem() {
  * @return Map with the standard success response.
  */
 Map rejectInventoryCountItem() {
-    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
+    InventoryCountWorker.serialize(delegator, parameters.inventoryCountId)
     Map itemKey = [inventoryCountId: parameters.inventoryCountId, itemSeqId: parameters.itemSeqId]
     GenericValue item = from('InventoryCountItem').where(itemKey).queryOne()
     require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)
@@ -130,7 +130,7 @@ Map rejectInventoryCountItem() {
  * @return Map with the standard success response.
  */
 Map updateInventoryCountItemQuantity() {
-    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
+    InventoryCountWorker.serialize(delegator, parameters.inventoryCountId)
     Map itemKey = [inventoryCountId: parameters.inventoryCountId, itemSeqId: parameters.itemSeqId]
     GenericValue item = from('InventoryCountItem').where(itemKey).queryOne()
     require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)

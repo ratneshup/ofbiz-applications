@@ -39,7 +39,7 @@ import java.sql.Timestamp
  * @return Map with the previousStatusId.
  */
 Map changeInventoryCountStatus() {
-    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
+    InventoryCountWorker.serialize(delegator, parameters.inventoryCountId)
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
     requireTransition(inventoryCount.statusId, parameters.statusId, parameters.expectedStatusId)
@@ -55,7 +55,7 @@ Map changeInventoryCountStatus() {
  * @return Map with the previousStatusId.
  */
 Map changeInventoryCountItemStatus() {
-    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
+    InventoryCountWorker.serialize(delegator, parameters.inventoryCountId)
     Map itemKey = [inventoryCountId: parameters.inventoryCountId, itemSeqId: parameters.itemSeqId]
     GenericValue item = from('InventoryCountItem').where(itemKey).queryOne()
     require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)
@@ -85,7 +85,7 @@ Map changeInventoryCountItemStatus() {
  * @return Map with advanced, true when the Cycle Count moved to review.
  */
 Map advanceInventoryCountToReview() {
-    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
+    InventoryCountWorker.serialize(delegator, parameters.inventoryCountId)
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
     if (inventoryCount.statusId != 'INV_COUNT_APPROVED') {

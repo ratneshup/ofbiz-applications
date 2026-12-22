@@ -30,12 +30,12 @@ import org.apache.ofbiz.entity.GenericValue
  * @return Map with the new itemSeqId.
  */
 Map addInventoryCountItem() {
-    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
+    InventoryCountWorker.serialize(delegator, parameters.inventoryCountId)
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
     require(inventoryCount.statusId == 'INV_COUNT_CREATED', 'ProductUiLabels', 'ProductCycleCountItemsOnlyInDraft')
     // The count is locked above and the inventory item here, so that a second count adding the same item waits for this one.
-    InventoryCountGuard.serializeInventoryItem(delegator, parameters.inventoryItemId)
+    InventoryCountWorker.serializeInventoryItem(delegator, parameters.inventoryItemId)
     GenericValue inventoryItem = from('InventoryItem').where('inventoryItemId', parameters.inventoryItemId).queryOne()
     require(inventoryItem && inventoryItem.facilityId == inventoryCount.facilityId
             && inventoryItem.inventoryItemTypeId == 'NON_SERIAL_INV_ITEM',

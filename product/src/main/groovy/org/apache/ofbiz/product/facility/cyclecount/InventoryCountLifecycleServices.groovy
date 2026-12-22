@@ -33,7 +33,7 @@ import org.apache.ofbiz.entity.GenericValue
  * @return Map with the number of items the count holds.
  */
 Map approveInventoryCount() {
-    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
+    InventoryCountWorker.serialize(delegator, parameters.inventoryCountId)
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
     Map countArgs = [inventoryCountId: inventoryCount.inventoryCountId,
@@ -59,7 +59,7 @@ Map approveInventoryCount() {
  * @return Map with the number of items cancelled.
  */
 Map cancelInventoryCount() {
-    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
+    InventoryCountWorker.serialize(delegator, parameters.inventoryCountId)
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
     require(['INV_COUNT_CREATED', 'INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'].contains(inventoryCount.statusId), 'ProductUiLabels',
@@ -88,7 +88,7 @@ Map cancelInventoryCount() {
  * @return Map with the standard success response.
  */
 Map cancelInventoryCountItem() {
-    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
+    InventoryCountWorker.serialize(delegator, parameters.inventoryCountId)
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
     require(['INV_COUNT_CREATED', 'INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'].contains(inventoryCount.statusId), 'ProductUiLabels',
@@ -119,7 +119,7 @@ Map cancelInventoryCountItem() {
  * @return Map with the number of items the count holds.
  */
 Map completeInventoryCount() {
-    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
+    InventoryCountWorker.serialize(delegator, parameters.inventoryCountId)
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
     Map countArgs = [inventoryCountId: inventoryCount.inventoryCountId,
