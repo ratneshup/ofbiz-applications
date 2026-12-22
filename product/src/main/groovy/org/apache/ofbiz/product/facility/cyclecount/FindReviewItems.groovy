@@ -39,7 +39,7 @@ parameters.itemStatusId = parameters.itemStatusId ?: 'INV_CNTI_SUBMITTED'
 
 List<EntityCondition> conditions = [
         EntityCondition.makeCondition('statusId', EntityOperator.EQUALS, parameters.itemStatusId),
-        EntityCondition.makeCondition('countStatusId', EntityOperator.IN, InventoryCountStatuses.COUNT_OPEN)]
+        EntityCondition.makeCondition('countStatusId', EntityOperator.IN, ['INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'])]
 // The filter parameters carry a review prefix so they never collide with the fields of a row that an action posts back.
 [reviewInventoryCountId: 'inventoryCountId', reviewFacilityId: 'facilityId', reviewProductId: 'productId',
  reviewLocationSeqId: 'locationSeqId', reviewCountedBy: 'countedByUserLogin'].each { String parameter, String field ->

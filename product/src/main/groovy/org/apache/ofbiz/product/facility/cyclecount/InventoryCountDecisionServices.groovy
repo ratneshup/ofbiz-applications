@@ -54,7 +54,7 @@ Map acceptInventoryCountItem() {
     GenericValue item = from('InventoryCountItem').where(itemKey).queryOne()
     require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)
     require(item.statusId == 'INV_CNTI_SUBMITTED', 'ProductUiLabels', 'ProductCycleCountNotSubmitted',
-            [itemSeqId: item.itemSeqId, statusId: InventoryCountStatuses.describe(delegator, item.statusId)])
+            [itemSeqId: item.itemSeqId, statusId: InventoryCountWorker.describeStatus(delegator, item.statusId, parameters.locale)])
     GenericValue acceptor = parameters.userLogin
     // Taken after the count, as the guard requires, and before the on-hand quantity is read for the check below.
     InventoryCountGuard.serializeInventoryItem(delegator, item.inventoryItemId)
@@ -111,7 +111,7 @@ Map rejectInventoryCountItem() {
     GenericValue item = from('InventoryCountItem').where(itemKey).queryOne()
     require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)
     require(item.statusId == 'INV_CNTI_SUBMITTED', 'ProductUiLabels', 'ProductCycleCountNotSubmitted',
-            [itemSeqId: item.itemSeqId, statusId: InventoryCountStatuses.describe(delegator, item.statusId)])
+            [itemSeqId: item.itemSeqId, statusId: InventoryCountWorker.describeStatus(delegator, item.statusId, parameters.locale)])
 
     run(service: 'changeInventoryCountItemStatus', with: [inventoryCountId: item.inventoryCountId,
             itemSeqId: item.itemSeqId, statusId: 'INV_CNTI_REJECTED', expectedStatusId: 'INV_CNTI_SUBMITTED',
@@ -142,11 +142,11 @@ Map updateInventoryCountItemQuantity() {
     int maxReasonLength = 150
     require(reason.length() <= maxReasonLength, 'ProductUiLabels', 'ProductCycleCountQuantityReasonTooLong', [max: maxReasonLength])
     require(item.statusId == 'INV_CNTI_SUBMITTED', 'ProductUiLabels', 'ProductCycleCountQuantityNotEditable',
-            [itemSeqId: item.itemSeqId, status: InventoryCountStatuses.describe(delegator, item.statusId)])
+            [itemSeqId: item.itemSeqId, status: InventoryCountWorker.describeStatus(delegator, item.statusId, parameters.locale)])
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', item.inventoryCountId).queryOne()
-    require(InventoryCountStatuses.COUNT_OPEN.contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountNotOpen',
+    require(['INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'].contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountNotOpen',
             [inventoryCountId: inventoryCount.inventoryCountId,
-             statusId: InventoryCountStatuses.describe(delegator, inventoryCount.statusId)])
+             statusId: InventoryCountWorker.describeStatus(delegator, inventoryCount.statusId, parameters.locale)])
 
     BigDecimal oldQuantity = item.quantity
     run(service: 'updateInventoryCountItem', with: itemKey + [quantity: newQuantity])

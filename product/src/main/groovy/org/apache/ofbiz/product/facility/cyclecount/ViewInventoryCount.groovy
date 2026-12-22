@@ -41,7 +41,7 @@ if (importSummary) {
     context.importSummaryText = fileName ? "${fileName}: ${importSummary}".toString() : importSummary
     context.importSkippedRows = request.getAttribute('skippedRows')
 }
-context.countOpen = inventoryCount && InventoryCountStatuses.COUNT_OPEN.contains(inventoryCount.statusId)
+context.countOpen = inventoryCount && ['INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'].contains(inventoryCount.statusId)
 if (inventoryCount) {
     List<GenericValue> items = from('InventoryCountItem').where('inventoryCountId', inventoryCount.inventoryCountId)
             .orderBy('itemSeqId').queryList()
@@ -61,7 +61,7 @@ if (inventoryCount) {
     Map<String, Integer> submittedRows = [:].withDefault { 0 }
     from('InventoryCountStatus').where(inventoryCountId: inventoryCount.inventoryCountId, statusId: 'INV_CNTI_SUBMITTED')
             .queryList().each { GenericValue audit -> submittedRows[audit.itemSeqId] += 1 }
-    boolean countOpenForCorrection = InventoryCountStatuses.COUNT_OPEN.contains(inventoryCount.statusId)
+    boolean countOpenForCorrection = ['INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'].contains(inventoryCount.statusId)
 
     // Where the counted stock came from: the container, lot and date received of each inventory item.
     Map<String, GenericValue> inventoryItems = [:]
@@ -84,8 +84,8 @@ if (inventoryCount) {
         row.quantityEdited = submittedRows[item.itemSeqId] > 1
         row.quantityEditable = countOpenForCorrection && item.statusId == 'INV_CNTI_SUBMITTED'
         // An item that has not been submitted can be cancelled while the count is still open to change; a submitted one is rejected.
-        row.cancellable = InventoryCountStatuses.COUNT_CANCELLABLE.contains(inventoryCount.statusId) &&
-                InventoryCountStatuses.ITEM_PRE_REVIEW.contains(item.statusId)
+        row.cancellable = ['INV_COUNT_CREATED', 'INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'].contains(inventoryCount.statusId) &&
+                ['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].contains(item.statusId)
         if (item.quantity != null && item.systemQuantityOnHand != null) {
             row.variance = item.quantity - item.systemQuantityOnHand
         }
@@ -94,7 +94,9 @@ if (inventoryCount) {
     context.inventoryCountItems = inventoryCountItems
     context.canCancelItems = inventoryCountItems.any { Map row -> row.cancellable }
     context.totalItems = items.size()
-    context.terminalItems = items.count { GenericValue item -> InventoryCountStatuses.ITEM_TERMINAL.contains(item.statusId) }
+    context.terminalItems = items.count { GenericValue item ->
+        ['INV_CNTI_COMPLETED', 'INV_CNTI_REJECTED', 'INV_CNTI_CANCELLED'].contains(item.statusId)
+    }
     // Complete is offered only for a count in review with items, all of which have an outcome; the service checks it again.
     context.canComplete = inventoryCount.statusId == 'INV_COUNT_REVIEW' && items && context.terminalItems == items.size()
 }

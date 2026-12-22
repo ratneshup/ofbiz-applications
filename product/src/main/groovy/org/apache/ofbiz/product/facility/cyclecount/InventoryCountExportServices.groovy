@@ -45,14 +45,14 @@ Map exportInventoryCountCsv() {
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
     // Counting starts at approval, and the upload of the filled-in file is accepted only from then on.
-    require(InventoryCountStatuses.COUNT_OPEN.contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountNotOpen',
+    require(['INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'].contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountNotOpen',
             [inventoryCountId: inventoryCount.inventoryCountId,
-             statusId: InventoryCountStatuses.describe(delegator, inventoryCount.statusId)])
+             statusId: InventoryCountWorker.describeStatus(delegator, inventoryCount.statusId, parameters.locale)])
     List<GenericValue> items = from('InventoryCountItem')
             .where(EntityCondition.makeCondition([
                     EntityCondition.makeCondition('inventoryCountId', EntityOperator.EQUALS, inventoryCount.inventoryCountId),
                     EntityCondition.makeCondition('statusId', EntityOperator.IN,
-                            InventoryCountStatuses.ITEM_PRE_REVIEW)]))
+                            ['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'])]))
             .orderBy('itemSeqId').queryList()
     require(items as boolean, 'ProductUiLabels', 'ProductCycleCountNothingToExport',
             [inventoryCountId: inventoryCount.inventoryCountId])

@@ -46,7 +46,7 @@ if (addingOpen && parameters.searched == 'Y') {
         criteria[name] = parameters[name] ?
                 ObjectType.simpleTypeOrObjectConvert(parameters[name], 'Timestamp', null, timeZone, locale, false) : null
     }
-    List<Map> matches = InventoryCountCandidates.findCandidates(delegator, inventoryCount.facilityId, criteria)
+    List<Map> matches = InventoryCountWorker.findCandidates(delegator, inventoryCount.facilityId, criteria)
     int from = Math.min(viewIndex * viewSize, matches.size())
     List<Map> page = matches.subList(from, Math.min(from + viewSize, matches.size()))
     page.each { Map row -> row.inventoryCountId = inventoryCount.inventoryCountId }

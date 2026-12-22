@@ -21,6 +21,7 @@ package org.apache.ofbiz.product.facility.cyclecount
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVRecord
+import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.entity.GenericValue
 import org.apache.ofbiz.service.GenericServiceException
 import org.apache.ofbiz.service.ServiceUtil
@@ -56,13 +57,15 @@ import java.nio.charset.StandardCharsets
 Map importInventoryCountCsv() {
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
-    require(InventoryCountStatuses.COUNT_OPEN.contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountNotOpen',
+    require(['INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'].contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountNotOpen',
             [inventoryCountId: inventoryCount.inventoryCountId,
-             statusId: InventoryCountStatuses.describe(delegator, inventoryCount.statusId)])
+             statusId: InventoryCountWorker.describeStatus(delegator, inventoryCount.statusId, parameters.locale)])
 
     ByteBuffer fileBytes = parameters.uploadedFile
     require(fileBytes != null && fileBytes.hasRemaining(), 'ProductUiLabels', 'ProductCycleCountNoFile')
-    require(fileBytes.remaining() <= InventoryCountImportLimits.MAX_FILE_BYTES, 'ProductUiLabels', 'ProductCycleCountFileTooLarge')
+    int maxFileBytes = UtilProperties.getPropertyAsInteger('facility', 'cyclecount.import.max.file.bytes', 5000000)
+    require(fileBytes.remaining() <= maxFileBytes, 'ProductUiLabels', 'ProductCycleCountFileTooLarge',
+            [maxMegaBytes: maxFileBytes.intdiv(1000000)])
     // A spreadsheet saved under a .csv name is the usual way a file goes wrong: say so rather than report a parser fault.
     require(!looksLikeSpreadsheetDocument(fileBytes), 'ProductUiLabels', 'ProductCycleCountCsvIsSpreadsheet')
     require(!looksBinary(fileBytes), 'ProductUiLabels', 'ProductCycleCountCsvNotText')
@@ -77,8 +80,9 @@ Map importInventoryCountCsv() {
     Set<String> headers = records[0].parser.headerNames*.toLowerCase() as Set
     String missingColumn = ['inventorycountid', 'itemseqid', 'countedquantity'].find { !headers.contains(it) }
     require(!missingColumn, 'ProductUiLabels', 'ProductCycleCountCsvMissingColumn', [column: missingColumn])
-    require(records.size() <= InventoryCountImportLimits.MAX_ROWS, 'ProductUiLabels', 'ProductCycleCountCsvTooManyRows',
-            [maxRows: InventoryCountImportLimits.MAX_ROWS])
+    int maxRows = UtilProperties.getPropertyAsInteger('facility', 'cyclecount.import.max.rows', 2000)
+    require(records.size() <= maxRows, 'ProductUiLabels', 'ProductCycleCountCsvTooManyRows',
+            [maxRows: maxRows])
 
     Map<String, GenericValue> items = [:]
     from('InventoryCountItem').where('inventoryCountId', inventoryCount.inventoryCountId).queryList().each { GenericValue item ->
@@ -107,10 +111,11 @@ Map importInventoryCountCsv() {
             skipReason = reason('ProductCycleCountSkipItemNotFound', [:])
         } else if (!seen.add(seqKey(itemSeqId))) {
             skipReason = reason('ProductCycleCountSkipDuplicate', [:])
-        } else if (!InventoryCountImportLimits.COUNTED_QUANTITY.matcher(quantityText).matches()) {
+        } else if (!(quantityText ==~ /\d{1,12}(\.\d{1,6})?/)) {
             skipReason = reason('ProductCycleCountSkipInvalidQuantity', [quantity: quantityText])
-        } else if (!InventoryCountStatuses.ITEM_PRE_REVIEW.contains(item.statusId)) {
-            skipReason = reason('ProductCycleCountSkipAlreadyCounted', [status: InventoryCountStatuses.describe(delegator, item.statusId)])
+        } else if (!['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].contains(item.statusId)) {
+            String statusDescription = InventoryCountWorker.describeStatus(delegator, item.statusId, parameters.locale)
+            skipReason = reason('ProductCycleCountSkipAlreadyCounted', [status: statusDescription])
         }
         if (!skipReason) {
             // A transaction of its own for each row, so that a failure undoes only that row. The service engine throws, rather

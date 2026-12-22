@@ -73,7 +73,7 @@ if (UtilValidate.isNotEmpty(countIds)) {
             .queryList()
             .each { GenericValue statusCount ->
                 totalItems[statusCount.inventoryCountId] += statusCount.itemCount as int
-                if (InventoryCountStatuses.ITEM_TERMINAL.contains(statusCount.statusId)) {
+                if (['INV_CNTI_COMPLETED', 'INV_CNTI_REJECTED', 'INV_CNTI_CANCELLED'].contains(statusCount.statusId)) {
                     terminalItems[statusCount.inventoryCountId] += statusCount.itemCount as int
                 }
             }

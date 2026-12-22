@@ -40,8 +40,8 @@ Map addInventoryCountItem() {
     require(inventoryItem && inventoryItem.facilityId == inventoryCount.facilityId
             && inventoryItem.inventoryItemTypeId == 'NON_SERIAL_INV_ITEM',
             'ProductUiLabels', 'ProductCycleCountInventoryNotInFacility', [inventoryItemId: parameters.inventoryItemId])
-    String openCountId = InventoryCountCandidates.openCountsOf(delegator, [inventoryItem.inventoryItemId])[inventoryItem.inventoryItemId]
-    String reasonKey = InventoryCountCandidates.unusableReasonKey(inventoryItem, openCountId)
+    String openCountId = InventoryCountWorker.openCountsOf(delegator, [inventoryItem.inventoryItemId])[inventoryItem.inventoryItemId]
+    String reasonKey = InventoryCountWorker.unusableReasonKey(inventoryItem, openCountId)
     require(!reasonKey, 'ProductUiLabels', reasonKey, [inventoryCountId: openCountId])
 
     Map itemResult = run(service: 'createInventoryCountItem', with: [inventoryCountId: inventoryCount.inventoryCountId,

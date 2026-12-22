@@ -72,7 +72,7 @@ Map changeInventoryCountItemStatus() {
             changeReason: parameters.changeReason])
     // Only an item that leaves the pre-review statuses can be the last one the count was waiting for, so any other change
     // skips the check and its rescan of the count's items.
-    if (!InventoryCountStatuses.ITEM_PRE_REVIEW.contains(parameters.statusId)) {
+    if (!['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].contains(parameters.statusId)) {
         run(service: 'advanceInventoryCountToReview', with: [inventoryCountId: item.inventoryCountId])
     }
     return success([previousStatusId: item.statusId])
@@ -94,7 +94,7 @@ Map advanceInventoryCountToReview() {
     // Counted in the database, not loaded: a file of many rows runs this check once per row.
     long preReviewItems = from('InventoryCountItem').where(EntityCondition.makeCondition([
             EntityCondition.makeCondition('inventoryCountId', EntityOperator.EQUALS, inventoryCount.inventoryCountId),
-            EntityCondition.makeCondition('statusId', EntityOperator.IN, InventoryCountStatuses.ITEM_PRE_REVIEW)])).queryCount()
+            EntityCondition.makeCondition('statusId', EntityOperator.IN, ['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'])])).queryCount()
     if (preReviewItems > 0 || from('InventoryCountItem').where('inventoryCountId', inventoryCount.inventoryCountId).queryCount() == 0) {
         return success([advanced: false])
     }

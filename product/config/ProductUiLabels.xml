@@ -6544,7 +6544,7 @@
         <value xml:lang="en">Facility ${facilityId} was not found.</value>
     </property>
     <property key="ProductCycleCountFileTooLarge">
-        <value xml:lang="en">The file is too large: the limit is 5 MB.</value>
+        <value xml:lang="en">The file is too large: the limit is ${maxMegaBytes} MB.</value>
     </property>
     <property key="ProductCycleCountHasOpenItems">
         <value xml:lang="en">Inventory Count ${inventoryCountId} cannot be completed: ${openItems} item(s) still have no outcome.</value>

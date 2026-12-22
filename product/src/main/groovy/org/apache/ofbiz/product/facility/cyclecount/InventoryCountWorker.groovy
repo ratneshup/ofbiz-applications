@@ -25,14 +25,14 @@ import org.apache.ofbiz.entity.condition.EntityOperator
 import org.apache.ofbiz.entity.util.EntityQuery
 
 /**
- * The search behind adding inventory to a Cycle Count, shared by the Add Items screen and the services that add the items,
- * so that what the screen offers is exactly what the services accept.
+ * Helper methods of the Cycle Count. The search behind adding inventory to a count is shared by the Add Items screen and the
+ * service that adds the items, so that what the screen offers is exactly what the service accepts.
  *
  * Only non-serialized inventory of the count's facility is searched, by product, location (or its zone), container, lot,
  * serial number and the range of dates it was received. Only inventory that can be counted is returned: inventory that is
  * already in an open count, has no location, or has no stock on hand is left out.
  */
-class InventoryCountCandidates {
+class InventoryCountWorker {
 
     /** The part of the criteria that names a place in the warehouse and is matched on the facility's locations. */
     static final List<String> ZONE_FIELDS = ['areaId', 'aisleId', 'sectionId', 'levelId', 'positionId']
@@ -95,7 +95,8 @@ class InventoryCountCandidates {
         List<GenericValue> openItems = EntityQuery.use(delegator).from('InventoryCountItem')
                 .where(EntityCondition.makeCondition([
                         EntityCondition.makeCondition('inventoryItemId', EntityOperator.IN, inventoryItemIds),
-                        EntityCondition.makeCondition('statusId', EntityOperator.NOT_IN, InventoryCountStatuses.ITEM_TERMINAL)]))
+                        EntityCondition.makeCondition('statusId', EntityOperator.NOT_IN,
+                                ['INV_CNTI_COMPLETED', 'INV_CNTI_REJECTED', 'INV_CNTI_CANCELLED'])]))
                 .queryList()
         openItems.each { GenericValue countItem ->
             openCountOf[countItem.inventoryItemId] = countItem.inventoryCountId
@@ -115,6 +116,14 @@ class InventoryCountCandidates {
             return 'ProductCycleCountReasonNoLocation'
         }
         return (inventoryItem.quantityOnHandTotal ?: BigDecimal.ZERO) <= BigDecimal.ZERO ? 'ProductCycleCountReasonNoStock' : null
+    }
+
+    /**
+     * The description of a status in the given locale, for a message to the user, or the status id when it has none.
+     */
+    static String describeStatus(Delegator delegator, String statusId, Locale locale) {
+        GenericValue statusItem = EntityQuery.use(delegator).from('StatusItem').where('statusId', statusId).cache().queryOne()
+        return statusItem?.get('description', locale) ?: statusId
     }
 
 }

@@ -37,7 +37,7 @@ Map approveInventoryCount() {
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
     Map countArgs = [inventoryCountId: inventoryCount.inventoryCountId,
-                     status: InventoryCountStatuses.describe(delegator, inventoryCount.statusId)]
+                     status: InventoryCountWorker.describeStatus(delegator, inventoryCount.statusId, parameters.locale)]
     require(inventoryCount.statusId == 'INV_COUNT_CREATED', 'ProductUiLabels', 'ProductCycleCountNotDraft', countArgs)
     List<GenericValue> items = from('InventoryCountItem').where('inventoryCountId', inventoryCount.inventoryCountId)
             .orderBy('itemSeqId').queryList()
@@ -62,14 +62,14 @@ Map cancelInventoryCount() {
     InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
-    require(InventoryCountStatuses.COUNT_CANCELLABLE.contains(inventoryCount.statusId), 'ProductUiLabels',
+    require(['INV_COUNT_CREATED', 'INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'].contains(inventoryCount.statusId), 'ProductUiLabels',
             'ProductCycleCountNotCancellable', [inventoryCountId: inventoryCount.inventoryCountId,
-            status: InventoryCountStatuses.describe(delegator, inventoryCount.statusId)])
+            status: InventoryCountWorker.describeStatus(delegator, inventoryCount.statusId, parameters.locale)])
 
     run(service: 'changeInventoryCountStatus', with: [inventoryCountId: inventoryCount.inventoryCountId,
             statusId: 'INV_COUNT_CANCELLED', expectedStatusId: inventoryCount.statusId, changeReason: parameters.changeReason])
     List<GenericValue> openItems = from('InventoryCountItem').where('inventoryCountId', inventoryCount.inventoryCountId)
-            .orderBy('itemSeqId').queryList().findAll { !InventoryCountStatuses.ITEM_TERMINAL.contains(it.statusId) }
+            .orderBy('itemSeqId').queryList().findAll { !['INV_CNTI_COMPLETED', 'INV_CNTI_REJECTED', 'INV_CNTI_CANCELLED'].contains(it.statusId) }
     openItems.each { GenericValue item ->
         run(service: 'changeInventoryCountItemStatus', with: [inventoryCountId: item.inventoryCountId,
                 itemSeqId: item.itemSeqId, statusId: 'INV_CNTI_CANCELLED', expectedStatusId: item.statusId])
@@ -91,16 +91,16 @@ Map cancelInventoryCountItem() {
     InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
-    require(InventoryCountStatuses.COUNT_CANCELLABLE.contains(inventoryCount.statusId), 'ProductUiLabels',
+    require(['INV_COUNT_CREATED', 'INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'].contains(inventoryCount.statusId), 'ProductUiLabels',
             'ProductCycleCountNotCancellable', [inventoryCountId: inventoryCount.inventoryCountId,
-            status: InventoryCountStatuses.describe(delegator, inventoryCount.statusId)])
+            status: InventoryCountWorker.describeStatus(delegator, inventoryCount.statusId, parameters.locale)])
     Map itemKey = [inventoryCountId: parameters.inventoryCountId, itemSeqId: parameters.itemSeqId]
     GenericValue item = from('InventoryCountItem').where(itemKey).queryOne()
     require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)
     require(item.statusId != 'INV_CNTI_SUBMITTED', 'ProductUiLabels', 'ProductCycleCountItemSubmittedReject', itemKey)
-    require(InventoryCountStatuses.ITEM_PRE_REVIEW.contains(item.statusId), 'ProductUiLabels',
+    require(['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].contains(item.statusId), 'ProductUiLabels',
             'ProductCycleCountItemNotCancellable', [itemSeqId: item.itemSeqId,
-            status: InventoryCountStatuses.describe(delegator, item.statusId)])
+            status: InventoryCountWorker.describeStatus(delegator, item.statusId, parameters.locale)])
 
     run(service: 'changeInventoryCountItemStatus', with: [inventoryCountId: item.inventoryCountId,
             itemSeqId: item.itemSeqId, statusId: 'INV_CNTI_CANCELLED', expectedStatusId: item.statusId,
@@ -123,11 +123,11 @@ Map completeInventoryCount() {
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
     Map countArgs = [inventoryCountId: inventoryCount.inventoryCountId,
-                     status: InventoryCountStatuses.describe(delegator, inventoryCount.statusId)]
+                     status: InventoryCountWorker.describeStatus(delegator, inventoryCount.statusId, parameters.locale)]
     require(inventoryCount.statusId == 'INV_COUNT_REVIEW', 'ProductUiLabels', 'ProductCycleCountNotCompletable', countArgs)
     List<GenericValue> items = from('InventoryCountItem').where('inventoryCountId', inventoryCount.inventoryCountId).queryList()
     require(items as boolean, 'ProductUiLabels', 'ProductCycleCountNoItemsToComplete', countArgs)
-    int openItems = items.count { !InventoryCountStatuses.ITEM_TERMINAL.contains(it.statusId) }
+    int openItems = items.count { !['INV_CNTI_COMPLETED', 'INV_CNTI_REJECTED', 'INV_CNTI_CANCELLED'].contains(it.statusId) }
     require(!openItems, 'ProductUiLabels', 'ProductCycleCountHasOpenItems',
             [inventoryCountId: inventoryCount.inventoryCountId, openItems: openItems])
 
