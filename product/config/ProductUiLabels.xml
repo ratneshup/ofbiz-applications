@@ -6462,9 +6462,6 @@
     <property key="ProductCycleCountCancelled">
         <value xml:lang="en">Inventory Count ${inventoryCountId} was cancelled; ${cancelled} item(s) were cancelled with it.</value>
     </property>
-    <property key="ProductCycleCountClosed">
-        <value xml:lang="en">Inventory Count ${inventoryCountId} is ${statusId}: its items can no longer be changed.</value>
-    </property>
     <property key="ProductCycleCountComplete">
         <value xml:lang="en">Complete Count</value>
     </property>
