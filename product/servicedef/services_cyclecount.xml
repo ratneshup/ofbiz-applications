@@ -26,8 +26,8 @@ under the License.
 
     <!-- InventoryCount (Cycle Count header).
          The status is owned by the Cycle Count workflow services, so that every header transition goes through
-         StatusValidChange and writes an InventoryCountStatus audit row. There is no update service in phase 1 (editing the
-         header is a phase 2 item) and no delete service: a Cycle Count is cancelled, never removed, to preserve the audit trail. -->
+         StatusValidChange and writes an InventoryCountStatus audit row. There is no delete service: a Cycle Count is cancelled,
+         never removed, to preserve the audit trail. -->
     <service name="createInventoryCount" engine="groovy" auth="true"
             location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
             invoke="createInventoryCount">
@@ -43,7 +43,7 @@ under the License.
 
     <!-- InventoryCountItem.
          The target of an item (product, location, inventory item) is fixed at creation: to change it, cancel the item
-         and add a new one. There is no update service in phase 1. Status, assignment, quantities and the adjustment link are written by the workflow services. -->
+         and add a new one. Status, counted-by user, quantities and the adjustment link are written by the workflow services. -->
     <service name="createInventoryCountItem" engine="groovy" auth="true"
             location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
             invoke="createInventoryCountItem">
