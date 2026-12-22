@@ -46,7 +46,7 @@ Map submitInventoryCountItem() {
     require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)
     BigDecimal counted = parameters.quantity
     require(counted >= BigDecimal.ZERO, 'ProductUiLabels', 'ProductCycleCountInvalidQuantity', [itemSeqId: item.itemSeqId])
-    require(InventoryCountStatuses.ITEM_COUNTABLE.contains(item.statusId), 'ProductUiLabels', 'ProductCycleCountNotSubmittable',
+    require(InventoryCountStatuses.ITEM_PRE_REVIEW.contains(item.statusId), 'ProductUiLabels', 'ProductCycleCountNotSubmittable',
             [itemSeqId: item.itemSeqId, statusId: InventoryCountStatuses.describe(delegator, item.statusId)])
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', item.inventoryCountId).queryOne()
     require(InventoryCountStatuses.COUNT_OPEN.contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountNotOpen',

@@ -52,7 +52,7 @@ Map exportInventoryCountCsv() {
             .where(EntityCondition.makeCondition([
                     EntityCondition.makeCondition('inventoryCountId', EntityOperator.EQUALS, inventoryCount.inventoryCountId),
                     EntityCondition.makeCondition('statusId', EntityOperator.IN,
-                            InventoryCountStatuses.ITEM_COUNTABLE)]))
+                            InventoryCountStatuses.ITEM_PRE_REVIEW)]))
             .orderBy('itemSeqId').queryList()
     require(items as boolean, 'ProductUiLabels', 'ProductCycleCountNothingToExport',
             [inventoryCountId: inventoryCount.inventoryCountId])

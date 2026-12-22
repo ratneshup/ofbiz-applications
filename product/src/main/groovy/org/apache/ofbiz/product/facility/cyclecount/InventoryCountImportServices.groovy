@@ -109,7 +109,7 @@ Map importInventoryCountCsv() {
             skipReason = reason('ProductCycleCountSkipDuplicate', [:])
         } else if (!InventoryCountImportLimits.COUNTED_QUANTITY.matcher(quantityText).matches()) {
             skipReason = reason('ProductCycleCountSkipInvalidQuantity', [quantity: quantityText])
-        } else if (!InventoryCountStatuses.ITEM_COUNTABLE.contains(item.statusId)) {
+        } else if (!InventoryCountStatuses.ITEM_PRE_REVIEW.contains(item.statusId)) {
             skipReason = reason('ProductCycleCountSkipAlreadyCounted', [status: InventoryCountStatuses.describe(delegator, item.statusId)])
         }
         if (!skipReason) {

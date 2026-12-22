@@ -37,9 +37,10 @@ final class InventoryCountStatuses {
     /** Inventory Count statuses of a finished count, which accepts no further change to its items. */
     static final List<String> COUNT_CLOSED = ['INV_COUNT_COMPLETED', 'INV_COUNT_CANCELLED'].asImmutable()
 
-    /** Count Item statuses in which the item can be counted and its quantity submitted. */
-    static final List<String> ITEM_COUNTABLE = ['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].asImmutable()
-    /** Count Item statuses in which the item has not yet reached review: while one remains, the count cannot advance. */
+    /**
+     * Count Item statuses in which the item has not yet reached review: it can be counted and its quantity submitted, and
+     * while one remains, the count cannot advance.
+     */
     static final List<String> ITEM_PRE_REVIEW = ['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].asImmutable()
     /** Count Item statuses after which no further work is expected on the item. */
     static final List<String> ITEM_TERMINAL = ['INV_CNTI_COMPLETED', 'INV_CNTI_REJECTED',
