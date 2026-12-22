@@ -18,12 +18,11 @@
 */
 package org.apache.ofbiz.product.facility.cyclecount
 
-import java.sql.Timestamp
-
 import org.apache.ofbiz.base.util.UtilValidate
 import org.apache.ofbiz.entity.GenericValue
 import org.apache.ofbiz.entity.condition.EntityCondition
 import org.apache.ofbiz.entity.condition.EntityOperator
+import org.apache.ofbiz.base.util.collections.PagedList
 
 /*
  * Data preparation for the Review Count screen: the Count Items waiting for a Supervisor's decision.
@@ -48,37 +47,11 @@ List<EntityCondition> conditions = [
     }
 }
 
-// The submitted date lives in the audit log, not on the item, so the database cannot order by it. The matching items are
-// read whole, ordered here with the latest submission first, and the requested page is cut out of that order afterwards.
-List<GenericValue> allItems = from('InventoryCountItemAndCount').where(conditions)
-        .orderBy('dueDate', 'inventoryCountId', 'itemSeqId').queryList()
-
-Map<String, Timestamp> submittedDates = [:]
-if (UtilValidate.isNotEmpty(allItems)) {
-    // The audit log is the record of when an item was submitted; ordered by date, the latest entry wins.
-    List<GenericValue> submissions = from('InventoryCountStatus')
-            .where(EntityCondition.makeCondition([
-                    EntityCondition.makeCondition('inventoryCountId', EntityOperator.IN, allItems*.inventoryCountId.unique()),
-                    EntityCondition.makeCondition('itemSeqId', EntityOperator.IN, allItems*.itemSeqId.unique()),
-                    EntityCondition.makeCondition('statusId', EntityOperator.EQUALS, 'INV_CNTI_SUBMITTED')]))
-            .orderBy('statusDate').queryList()
-    submissions.each { GenericValue submission ->
-        submittedDates["${submission.inventoryCountId}:${submission.itemSeqId}".toString()] = submission.statusDate
-    }
-}
-
-// Latest submission first; an item with no submission record (not expected) goes last. The sort is stable, so items
-// submitted at the same moment keep the due date, count and item order of the query.
-List<GenericValue> sortedItems = allItems.sort(false) { GenericValue a, GenericValue b ->
-    Timestamp dateA = submittedDates["${a.inventoryCountId}:${a.itemSeqId}".toString()]
-    Timestamp dateB = submittedDates["${b.inventoryCountId}:${b.itemSeqId}".toString()]
-    if (dateA == null || dateB == null) {
-        return dateA == null ? (dateB == null ? 0 : 1) : -1
-    }
-    return dateB <=> dateA
-}
-int pageStart = Math.min(viewIndex * viewSize, sortedItems.size())
-List<GenericValue> items = sortedItems.subList(pageStart, Math.min(pageStart + viewSize, sortedItems.size()))
+// Latest submission first; an item that was never submitted goes last.
+PagedList<GenericValue> pagedItems = from('InventoryCountItemAndCount').where(conditions)
+        .orderBy('-submittedDate NULLS LAST', 'dueDate', 'inventoryCountId', 'itemSeqId')
+        .queryPagedList(viewIndex, viewSize)
+List<GenericValue> items = pagedItems.getData()
 
 Map<String, String> productNames = [:]
 Map<String, BigDecimal> onHandNow = [:]
@@ -101,10 +74,9 @@ context.reviewItems = items.collect { GenericValue item ->
     Map row = new HashMap(item.getAllFields())
     row.internalName = productNames[item.productId]
     row.onHandNow = onHandNow[item.inventoryItemId]
-    row.submittedDate = submittedDates["${item.inventoryCountId}:${item.itemSeqId}".toString()]
     if (item.quantity != null && item.systemQuantityOnHand != null) {
         row.variance = item.quantity - item.systemQuantityOnHand
     }
     return row
 }
-context.reviewItemsSize = sortedItems.size()
+context.reviewItemsSize = pagedItems.getSize()

@@ -5079,6 +5079,7 @@ under the License.
         <field name="quantity" type="fixed-point"/>
         <field name="systemQuantityOnHand" type="fixed-point"/>
         <field name="countedByUserLogin" type="id-vlong"/>
+        <field name="submittedDate" type="date-time"/>
         <field name="createdDate" type="date-time"/>
         <field name="createdByUserLogin" type="id-vlong"/>
         <field name="physicalInventoryId" type="id"/>
