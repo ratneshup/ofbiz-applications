@@ -32,7 +32,7 @@ import org.apache.ofbiz.entity.util.EntityQuery
  * serial number and the range of dates it was received. Only inventory that can be counted is returned: inventory that is
  * already in an open count, has no location, or has no stock on hand is left out.
  */
-class InventoryCountWorker {
+final class InventoryCountWorker {
 
     /** The part of the criteria that names a place in the warehouse and is matched on the facility's locations. */
     static final List<String> ZONE_FIELDS = ['areaId', 'aisleId', 'sectionId', 'levelId', 'positionId']
@@ -164,5 +164,7 @@ class InventoryCountWorker {
                     EntityCondition.makeCondition('inventoryItemId', EntityOperator.EQUALS, inventoryItemId))
         }
     }
+
+    private InventoryCountWorker() { }
 
 }
