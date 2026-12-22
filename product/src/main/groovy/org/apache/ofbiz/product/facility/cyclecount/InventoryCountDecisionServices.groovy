@@ -149,11 +149,10 @@ Map updateInventoryCountItemQuantity() {
              statusId: InventoryCountStatuses.describe(delegator, inventoryCount.statusId)])
 
     BigDecimal oldQuantity = item.quantity
-    item.quantity = newQuantity
-    item.store()
-    InventoryCountAudit.record(delegator, parameters.userLogin, item.inventoryCountId, item.itemSeqId, item.statusId,
-            label('ProductUiLabels', 'ProductCycleCountQuantityChangeNote',
-                    [oldQuantity: oldQuantity, newQuantity: newQuantity, reason: reason]))
+    run(service: 'updateInventoryCountItem', with: itemKey + [quantity: newQuantity])
+    run(service: 'createInventoryCountStatus', with: itemKey + [statusId: item.statusId,
+            changeReason: label('ProductUiLabels', 'ProductCycleCountQuantityChangeNote',
+                    [oldQuantity: oldQuantity, newQuantity: newQuantity, reason: reason])])
     return success('ProductUiLabels', 'ProductCycleCountQuantityUpdated',
             [itemSeqId: item.itemSeqId, oldQuantity: oldQuantity, newQuantity: newQuantity], [:])
 }

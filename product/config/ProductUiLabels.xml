@@ -6708,11 +6708,11 @@
     <property key="ProductCycleCountStartedWithSubmit">
         <value xml:lang="en">Started and submitted in one step</value>
     </property>
-    <property key="ProductCycleCountStatusChangedMeanwhile">
-        <value xml:lang="en">The status changed while it was being updated; reload and try again.</value>
-    </property>
     <property key="ProductCycleCountStatusConflict">
         <value xml:lang="en">The status is ${currentStatusId}, but ${expectedStatusId} was expected.</value>
+    </property>
+    <property key="ProductCycleCountStatusRowNotFound">
+        <value xml:lang="en">Status log row ${countStatusId} was not found.</value>
     </property>
     <property key="ProductCycleCountSubmitted">
         <value xml:lang="en">Count item ${itemSeqId} of Inventory Count ${inventoryCountId} was submitted: counted ${counted} against ${systemQuantity} on hand (variance ${variance}), now awaiting review.</value>

@@ -18,7 +18,6 @@
 */
 package org.apache.ofbiz.product.facility.cyclecount
 
-import org.apache.ofbiz.base.util.UtilDateTime
 import org.apache.ofbiz.entity.GenericValue
 
 /**
@@ -46,8 +45,10 @@ Map addInventoryCountItem() {
     require(!reasonKey, 'ProductUiLabels', reasonKey, [inventoryCountId: openCountId])
 
     Map itemResult = run(service: 'createInventoryCountItem', with: [inventoryCountId: inventoryCount.inventoryCountId,
-            productId: inventoryItem.productId, inventoryItemId: inventoryItem.inventoryItemId,
+            statusId: 'INV_CNTI_CREATED', productId: inventoryItem.productId, inventoryItemId: inventoryItem.inventoryItemId,
             locationSeqId: inventoryItem.locationSeqId])
+    run(service: 'createInventoryCountStatus', with: [inventoryCountId: inventoryCount.inventoryCountId,
+            itemSeqId: itemResult.itemSeqId, statusId: 'INV_CNTI_CREATED'])
     return success([itemSeqId: itemResult.itemSeqId])
 }
 
@@ -55,53 +56,17 @@ Map addInventoryCountItem() {
  * Create an empty Cycle Count: the header only, with its Created audit row. The Supervisor adds the inventory to count
  * in a second step, so that the choice of items can be made by searching and ticking rather than by typing criteria.
  *
- * A Cycle Count always starts as Created. The status is not an input, so a caller cannot create a count in any other status
+ * A Cycle Count always starts as Created. The status is not an input, so a caller cannot start a count in any other status
  * and skip the validated transitions that every later change goes through.
  * @return Map with the new inventoryCountId.
  */
-Map createInventoryCount() {
+Map createCycleCount() {
     require(from('Facility').where('facilityId', parameters.facilityId).queryOne() as boolean, 'ProductUiLabels',
             'ProductCycleCountFacilityNotFound', [facilityId: parameters.facilityId])
-    GenericValue inventoryCount = makeValue('InventoryCount', [inventoryCountId: delegator.getNextSeqId('InventoryCount'),
-            countName: parameters.countName, facilityId: parameters.facilityId, statusId: 'INV_COUNT_CREATED',
-            dueDate: parameters.dueDate, createdDate: UtilDateTime.nowTimestamp(),
-            createdByUserLogin: parameters.userLogin.userLoginId])
-    inventoryCount.create()
-    InventoryCountAudit.record(delegator, parameters.userLogin, inventoryCount.inventoryCountId, null, 'INV_COUNT_CREATED')
-    return success('ProductUiLabels', 'ProductCycleCountHeaderCreated', [inventoryCountId: inventoryCount.inventoryCountId],
-            [inventoryCountId: inventoryCount.inventoryCountId])
-}
-
-/**
- * Create a Count Item in an existing Cycle Count, with its Created audit row. The itemSeqId is the next sub-sequence of the
- * count. An item always starts as Created and with no counter: its status, counted-by user and quantities are written by
- * the workflow services, which validate every change and audit it. The inventory item must be a non-serialized one of the
- * count's facility and product, in a count that is not finished, and must not be open in another count. Whether the count
- * is still a draft is for addInventoryCountItem to decide.
- * @return Map with the new itemSeqId.
- */
-Map createInventoryCountItem() {
-    InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
-    GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
-    require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
-    // The target is checked here, not only by addInventoryCountItem, so that no caller can put into a count an item that
-    // belongs to another facility or product, a count that is finished, or inventory that is open in another count.
-    require(!InventoryCountStatuses.COUNT_CLOSED.contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountClosed',
-            [inventoryCountId: inventoryCount.inventoryCountId, statusId: inventoryCount.statusId])
-    GenericValue inventoryItem = from('InventoryItem').where('inventoryItemId', parameters.inventoryItemId).queryOne()
-    require(inventoryItem && inventoryItem.facilityId == inventoryCount.facilityId
-            && inventoryItem.productId == parameters.productId && inventoryItem.inventoryItemTypeId == 'NON_SERIAL_INV_ITEM',
-            'ProductUiLabels', 'ProductCycleCountInventoryNotInFacility', [inventoryItemId: parameters.inventoryItemId])
-    String otherCountId = InventoryCountCandidates.openCountOutside(delegator, inventoryItem.inventoryItemId,
-            inventoryCount.inventoryCountId)
-    require(!otherCountId, 'ProductUiLabels', 'ProductCycleCountReasonInOpenCount', [inventoryCountId: otherCountId])
-    GenericValue item = makeValue('InventoryCountItem', [inventoryCountId: inventoryCount.inventoryCountId,
-            statusId: 'INV_CNTI_CREATED', locationSeqId: parameters.locationSeqId, productId: parameters.productId,
-            inventoryItemId: parameters.inventoryItemId,
-            comments: parameters.comments, createdDate: UtilDateTime.nowTimestamp(),
-            createdByUserLogin: parameters.userLogin.userLoginId])
-    delegator.setNextSubSeqId(item, 'itemSeqId', 5, 1)
-    item.create()
-    InventoryCountAudit.record(delegator, parameters.userLogin, inventoryCount.inventoryCountId, item.itemSeqId, 'INV_CNTI_CREATED')
-    return success([itemSeqId: item.itemSeqId])
+    Map countResult = run(service: 'createInventoryCount', with: [countName: parameters.countName,
+            facilityId: parameters.facilityId, statusId: 'INV_COUNT_CREATED', dueDate: parameters.dueDate])
+    run(service: 'createInventoryCountStatus', with: [inventoryCountId: countResult.inventoryCountId,
+            statusId: 'INV_COUNT_CREATED'])
+    return success('ProductUiLabels', 'ProductCycleCountHeaderCreated', [inventoryCountId: countResult.inventoryCountId],
+            [inventoryCountId: countResult.inventoryCountId])
 }

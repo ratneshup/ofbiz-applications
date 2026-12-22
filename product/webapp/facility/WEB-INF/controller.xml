@@ -413,7 +413,7 @@ under the License.
     </request-map>
     <request-map uri="createCycleCount">
         <security https="true" auth="true"/>
-        <event type="service" path="" invoke="createInventoryCount"/>
+        <event type="service" path="" invoke="createCycleCount"/>
         <response name="success" type="request-redirect" value="AddInventoryCountItems">
             <redirect-parameter name="inventoryCountId"/>
         </response>

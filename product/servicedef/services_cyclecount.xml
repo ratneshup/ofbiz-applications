@@ -24,15 +24,67 @@ under the License.
     <vendor>OFBiz</vendor>
     <version>1.0</version>
 
-    <!-- InventoryCount (Cycle Count header).
-         The status is owned by the Cycle Count workflow services, so that every header transition goes through
-         StatusValidChange and writes an InventoryCountStatus audit row. There is no delete service: a Cycle Count is cancelled,
-         never removed, to preserve the audit trail. -->
-    <service name="createInventoryCount" engine="groovy" auth="true"
+    <!-- CRUD services of the Cycle Count entities. They carry no workflow rules, so that other flows can reuse the entities and
+         data can be corrected through a service. The Cycle Count services below apply the rules and use these to write.
+         The delete services remove one row each: remove the dependent rows first (audit rows, then items, then the count). -->
+    <service name="createInventoryCount" default-entity-name="InventoryCount" engine="entity-auto" invoke="create" auth="true">
+        <description>Create an Inventory Count</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="CREATE"/>
+        <auto-attributes include="pk" mode="OUT" optional="false"/>
+        <auto-attributes include="nonpk" mode="IN" optional="true"/>
+    </service>
+    <service name="updateInventoryCount" default-entity-name="InventoryCount" engine="entity-auto" invoke="update" auth="true">
+        <description>Update an Inventory Count. A change of status must be a valid StatusValidChange transition</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <auto-attributes include="pk" mode="IN" optional="false"/>
+        <auto-attributes include="nonpk" mode="IN" optional="true"/>
+        <attribute name="oldStatusId" type="String" mode="OUT" optional="true"/>
+    </service>
+    <service name="deleteInventoryCount" default-entity-name="InventoryCount" engine="entity-auto" invoke="delete" auth="true">
+        <description>Delete an Inventory Count that has no dependent rows</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="DELETE"/>
+        <auto-attributes include="pk" mode="IN" optional="false"/>
+    </service>
+    <service name="createInventoryCountItem" default-entity-name="InventoryCountItem" engine="entity-auto" invoke="create" auth="true">
+        <description>Create an Inventory Count Item, with the next itemSeqId of its count</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="CREATE"/>
+        <auto-attributes include="pk" mode="IN" optional="false"/>
+        <auto-attributes include="nonpk" mode="IN" optional="true"/>
+        <override name="itemSeqId" mode="OUT"/>
+    </service>
+    <service name="updateInventoryCountItem" default-entity-name="InventoryCountItem" engine="entity-auto" invoke="update" auth="true">
+        <description>Update an Inventory Count Item. A change of status must be a valid StatusValidChange transition</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <auto-attributes include="pk" mode="IN" optional="false"/>
+        <auto-attributes include="nonpk" mode="IN" optional="true"/>
+        <attribute name="oldStatusId" type="String" mode="OUT" optional="true"/>
+    </service>
+    <service name="deleteInventoryCountItem" default-entity-name="InventoryCountItem" engine="entity-auto" invoke="delete" auth="true">
+        <description>Delete an Inventory Count Item that has no dependent rows</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="DELETE"/>
+        <auto-attributes include="pk" mode="IN" optional="false"/>
+    </service>
+    <service name="createInventoryCountStatus" default-entity-name="InventoryCountStatus" engine="entity-auto" invoke="create" auth="true">
+        <description>Add one row to the status log of an Inventory Count or of one of its items. The changing user is the one running the service</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <auto-attributes include="pk" mode="OUT" optional="false"/>
+        <auto-attributes include="nonpk" mode="IN" optional="true"/>
+    </service>
+    <!-- Not entity-auto, which refuses to delete a row of an entity that records who made the change -->
+    <service name="deleteInventoryCountStatus" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountStatusServices.groovy"
+            invoke="deleteInventoryCountStatus">
+        <description>Delete one row of the status log</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="DELETE"/>
+        <attribute name="countStatusId" type="String" mode="IN" optional="false"/>
+    </service>
+
+    <!-- Cycle Count services -->
+    <service name="createCycleCount" engine="groovy" auth="true"
             location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
-            invoke="createInventoryCount">
-        <description>Create an empty Inventory Count (the header only) in INV_COUNT_CREATED status, with its Created status
-            row. The status is not an input, so a count cannot be created in any other status. Items are added to it in a
+            invoke="createCycleCount">
+        <description>Create an empty Cycle Count (the header only) in INV_COUNT_CREATED status, with its Created status row.
+            The status is not an input, so a count cannot be started in any other status. Items are added to it in a
             separate step</description>
         <permission-service service-name="facilityPermissionCheck" main-action="CREATE"/>
         <attribute name="facilityId" type="String" mode="IN" optional="false"/>
@@ -40,29 +92,6 @@ under the License.
         <attribute name="dueDate" type="Timestamp" mode="IN" optional="false"/>
         <attribute name="inventoryCountId" type="String" mode="OUT" optional="false"/>
     </service>
-
-    <!-- InventoryCountItem.
-         The target of an item (product, location, inventory item) is fixed at creation: to change it, cancel the item
-         and add a new one. Status, counted-by user, quantities and the adjustment link are written by the workflow services. -->
-    <service name="createInventoryCountItem" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
-            invoke="createInventoryCountItem">
-        <description>Create an Inventory Count Item in an existing Inventory Count, with its Created status row. The itemSeqId is
-            generated as the next sub-sequence of the count, and the item always starts in INV_CNTI_CREATED status and
-            no counter: status, counted-by user and quantities are written by the workflow services. Fails when the
-            count is finished, when the inventory item is not a non-serialized one of the count's facility and product, or
-            when it is open in another count</description>
-        <permission-service service-name="facilityPermissionCheck" main-action="CREATE"/>
-        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
-        <attribute name="productId" type="String" mode="IN" optional="false"/>
-        <attribute name="inventoryItemId" type="String" mode="IN" optional="false"/>
-        <attribute name="locationSeqId" type="String" mode="IN" optional="false"/>
-        <attribute name="comments" type="String" mode="IN" optional="true"/>
-        <attribute name="itemSeqId" type="String" mode="OUT" optional="false"/>
-    </service>
-
-    <!-- InventoryCountStatus (append-only audit log): there is deliberately no service to create, update or delete a row.
-         The Cycle Count services append the rows of their own changes themselves (InventoryCountAudit), in the same transaction. -->
 
     <service name="addInventoryCountItem" engine="groovy" auth="true"
             location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"

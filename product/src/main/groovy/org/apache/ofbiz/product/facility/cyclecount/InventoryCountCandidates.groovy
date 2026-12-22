@@ -104,21 +104,6 @@ class InventoryCountCandidates {
     }
 
     /**
-     * The open Count Item of an inventory item in a count other than the given one, if any. The inventory must not be
-     * open in another count, or accepting both would post the same variance twice.
-     * @return the inventoryCountId of that other count, or null when there is none
-     */
-    static String openCountOutside(Delegator delegator, String inventoryItemId, String inventoryCountId) {
-        GenericValue openItem = EntityQuery.use(delegator).from('InventoryCountItem')
-                .where(EntityCondition.makeCondition([
-                        EntityCondition.makeCondition('inventoryItemId', EntityOperator.EQUALS, inventoryItemId),
-                        EntityCondition.makeCondition('inventoryCountId', EntityOperator.NOT_EQUAL, inventoryCountId),
-                        EntityCondition.makeCondition('statusId', EntityOperator.NOT_IN, InventoryCountStatuses.ITEM_TERMINAL)]))
-                .queryFirst()
-        return openItem?.inventoryCountId
-    }
-
-    /**
      * Why an inventory item cannot be counted.
      * @return the label key of the reason, or null when it can be counted
      */

@@ -42,10 +42,10 @@ Map changeInventoryCountStatus() {
     InventoryCountGuard.serialize(delegator, parameters.inventoryCountId)
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', parameters.inventoryCountId).queryOne()
     require(inventoryCount as boolean, 'ProductUiLabels', 'ProductCycleCountNotFound')
-    switchStatus('InventoryCount', [inventoryCountId: inventoryCount.inventoryCountId], inventoryCount.statusId,
-            parameters.statusId, parameters.expectedStatusId, [:])
-    InventoryCountAudit.record(delegator, parameters.userLogin, inventoryCount.inventoryCountId, null, parameters.statusId,
-            parameters.changeReason)
+    requireTransition(inventoryCount.statusId, parameters.statusId, parameters.expectedStatusId)
+    run(service: 'updateInventoryCount', with: [inventoryCountId: inventoryCount.inventoryCountId, statusId: parameters.statusId])
+    run(service: 'createInventoryCountStatus', with: [inventoryCountId: inventoryCount.inventoryCountId,
+            statusId: parameters.statusId, changeReason: parameters.changeReason])
     return success([previousStatusId: inventoryCount.statusId])
 }
 
@@ -66,9 +66,10 @@ Map changeInventoryCountItemStatus() {
             fieldUpdates[field] = parameters[field]
         }
     }
-    switchStatus('InventoryCountItem', itemKey, item.statusId, parameters.statusId, parameters.expectedStatusId, fieldUpdates)
-    InventoryCountAudit.record(delegator, parameters.userLogin, item.inventoryCountId, item.itemSeqId, parameters.statusId,
-            parameters.changeReason)
+    requireTransition(item.statusId, parameters.statusId, parameters.expectedStatusId)
+    run(service: 'updateInventoryCountItem', with: itemKey + [statusId: parameters.statusId] + fieldUpdates)
+    run(service: 'createInventoryCountStatus', with: itemKey + [statusId: parameters.statusId,
+            changeReason: parameters.changeReason])
     // Only an item that leaves the pre-review statuses can be the last one the count was waiting for, so any other change
     // skips the check and its rescan of the count's items.
     if (!InventoryCountStatuses.ITEM_PRE_REVIEW.contains(parameters.statusId)) {
@@ -119,26 +120,27 @@ Map stampProductFacilityLocationCountDate() {
 }
 
 /**
- * Validate a status change against StatusValidChange and apply it, together with extra field values, in one conditional
- * update that only matches while the row is still in the status that was read. A concurrent change to the same row
- * therefore makes this one fail instead of silently overwriting it.
- * An invalid or conflicting change stops the service with the matching message.
+ * Delete one row of the status log, so that data can be cleaned up before its item or count is deleted. No Cycle Count
+ * service calls it.
+ * @return Map with the standard success response.
  */
-private void switchStatus(String entityName, Map key, String currentStatusId, String newStatusId, String expectedStatusId,
-        Map extraFields) {
+Map deleteInventoryCountStatus() {
+    int removed = delegator.removeByAnd('InventoryCountStatus', [countStatusId: parameters.countStatusId])
+    require(removed == 1, 'ProductUiLabels', 'ProductCycleCountStatusRowNotFound', [countStatusId: parameters.countStatusId])
+    return success()
+}
+
+/**
+ * Stop the service unless the change is a StatusValidChange transition from the expected status. The callers lock the count
+ * before reading the current status, so it cannot change before the new one is written.
+ */
+private void requireTransition(String currentStatusId, String newStatusId, String expectedStatusId) {
     Map messageArgs = [fromStatusId: currentStatusId, toStatusId: newStatusId,
             expectedStatusId: expectedStatusId, currentStatusId: currentStatusId]
     require(!expectedStatusId || expectedStatusId == currentStatusId, 'ProductUiLabels', 'ProductCycleCountStatusConflict',
             messageArgs)
     require(from('StatusValidChange').where('statusId', currentStatusId, 'statusIdTo', newStatusId).queryOne() as boolean,
             'ProductUiLabels', 'ProductCycleCountInvalidTransition', messageArgs)
-    List<EntityCondition> conditions = key.collect { String field, Object value ->
-        EntityCondition.makeCondition(field, EntityOperator.EQUALS, value)
-    }
-    conditions << EntityCondition.makeCondition('statusId', EntityOperator.EQUALS, currentStatusId)
-    int updated = delegator.storeByCondition(entityName, [statusId: newStatusId] + extraFields,
-            EntityCondition.makeCondition(conditions, EntityOperator.AND))
-    require(updated == 1, 'ProductUiLabels', 'ProductCycleCountStatusChangedMeanwhile', messageArgs)
 }
 
 /**
