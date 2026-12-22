@@ -26,7 +26,9 @@ under the License.
 
     <!-- CRUD services of the Cycle Count entities. They carry no workflow rules, so that other flows can reuse the entities and
          data can be corrected through a service. The Cycle Count services below apply the rules and use these to write.
-         The delete services remove one row each: remove the dependent rows first (audit rows, then items, then the count). -->
+         The delete services remove one row each, dependent rows first. The status log has no update or delete service, as
+         entity-auto refuses both for a log that records who made the change: remove its rows as entity data before their item
+         or count. -->
     <service name="createInventoryCount" default-entity-name="InventoryCount" engine="entity-auto" invoke="create" auth="true">
         <description>Create an Inventory Count</description>
         <permission-service service-name="facilityPermissionCheck" main-action="CREATE"/>
@@ -69,14 +71,6 @@ under the License.
         <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <auto-attributes include="pk" mode="OUT" optional="false"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
-    </service>
-    <!-- Not entity-auto, which refuses to delete a row of an entity that records who made the change -->
-    <service name="deleteInventoryCountStatus" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountStatusServices.groovy"
-            invoke="deleteInventoryCountStatus">
-        <description>Delete one row of the status log</description>
-        <permission-service service-name="facilityPermissionCheck" main-action="DELETE"/>
-        <attribute name="countStatusId" type="String" mode="IN" optional="false"/>
     </service>
 
     <!-- Cycle Count services -->

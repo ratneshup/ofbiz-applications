@@ -120,17 +120,6 @@ Map stampProductFacilityLocationCountDate() {
 }
 
 /**
- * Delete one row of the status log, so that data can be cleaned up before its item or count is deleted. No Cycle Count
- * service calls it.
- * @return Map with the standard success response.
- */
-Map deleteInventoryCountStatus() {
-    int removed = delegator.removeByAnd('InventoryCountStatus', [countStatusId: parameters.countStatusId])
-    require(removed == 1, 'ProductUiLabels', 'ProductCycleCountStatusRowNotFound', [countStatusId: parameters.countStatusId])
-    return success()
-}
-
-/**
  * Stop the service unless the change is a StatusValidChange transition from the expected status. The callers lock the count
  * before reading the current status, so it cannot change before the new one is written.
  */
