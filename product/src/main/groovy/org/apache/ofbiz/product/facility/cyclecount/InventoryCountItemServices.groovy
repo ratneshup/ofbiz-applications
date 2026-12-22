@@ -37,9 +37,8 @@ import java.sql.Timestamp
  * the item to the Supervisor as submitted. An exact match needs no decision: the item is completed at once, no adjustment
  * is posted, and the last-counted date is stamped as an accepted count would.
  *
- * An item that is created but not yet started is started and submitted in one step, which is how a count made away from
- * the system, on a printed list or a spreadsheet, is entered afterwards. Nothing was held while the counting happened, so
- * stock that moved meanwhile shows up as variance.
+ * A count made away from the system, on a printed list or a spreadsheet, is entered this way. Nothing was held while the
+ * counting happened, so stock that moved meanwhile shows up as variance.
  *
  * The count is credited to the user submitting it.
  * @return Map with outcomeStatusId (INV_CNTI_SUBMITTED or INV_CNTI_COMPLETED), the variance and the on-hand snapshot.
@@ -50,7 +49,7 @@ Map submitInventoryCountItem() {
     require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)
     BigDecimal counted = parameters.quantity
     require(counted >= BigDecimal.ZERO, 'ProductUiLabels', 'ProductCycleCountInvalidQuantity', [itemSeqId: item.itemSeqId])
-    require(['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].contains(item.statusId), 'ProductUiLabels', 'ProductCycleCountNotSubmittable',
+    require(item.statusId == 'INV_CNTI_CREATED', 'ProductUiLabels', 'ProductCycleCountNotSubmittable',
             [itemSeqId: item.itemSeqId, statusId: InventoryCountWorker.describeStatus(delegator, item.statusId, parameters.locale)])
     GenericValue inventoryCount = from('InventoryCount').where('inventoryCountId', item.inventoryCountId).queryOne()
     require(['INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'].contains(inventoryCount.statusId), 'ProductUiLabels', 'ProductCycleCountNotOpen',
@@ -59,19 +58,13 @@ Map submitInventoryCountItem() {
     GenericValue inventoryItem = from('InventoryItem').where('inventoryItemId', item.inventoryItemId).queryOne()
     require(inventoryItem as boolean, 'ProductUiLabels', 'ProductCycleCountNothingToAccept', itemKey)
 
-    if (item.statusId != 'INV_CNTI_IN_PROGRESS') {
-        run(service: 'changeInventoryCountItemStatus', with: [inventoryCountId: item.inventoryCountId,
-                itemSeqId: item.itemSeqId, statusId: 'INV_CNTI_IN_PROGRESS', expectedStatusId: item.statusId,
-                changeReason: label('ProductUiLabels', 'ProductCycleCountStartedWithSubmit')])
-    }
-
     BigDecimal systemQuantity = inventoryItem.quantityOnHandTotal ?: BigDecimal.ZERO
     BigDecimal variance = counted - systemQuantity
     Map fieldUpdates = [quantity: counted, systemQuantityOnHand: systemQuantity, countedByUserLogin: parameters.userLogin.userLoginId]
     boolean exactMatch = variance == BigDecimal.ZERO
     String outcomeStatusId = exactMatch ? 'INV_CNTI_COMPLETED' : 'INV_CNTI_SUBMITTED'
     run(service: 'changeInventoryCountItemStatus', with: [inventoryCountId: item.inventoryCountId,
-            itemSeqId: item.itemSeqId, statusId: outcomeStatusId, expectedStatusId: 'INV_CNTI_IN_PROGRESS',
+            itemSeqId: item.itemSeqId, statusId: outcomeStatusId, expectedStatusId: 'INV_CNTI_CREATED',
             changeReason: exactMatch ? label('ProductUiLabels', 'ProductCycleCountAutoCompleteReason') : parameters.changeReason]
             + fieldUpdates)
     if (exactMatch) {

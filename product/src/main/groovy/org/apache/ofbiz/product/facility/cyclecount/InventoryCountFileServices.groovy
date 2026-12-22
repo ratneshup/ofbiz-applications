@@ -40,8 +40,7 @@ import java.nio.charset.StandardCharsets
  */
 
 /**
- * Build the CSV of the Count Items of a Cycle Count that are still waiting to be counted: the items that are created
- * or in progress.
+ * Build the CSV of the Count Items of a Cycle Count that are still waiting to be counted: the items that are created.
  *
  * It holds only what is needed to find and count the stock: the count and item keys, the product, the location, the container ID,
  * and an empty Counted Quantity column to fill in. The system quantity is deliberately left out, so
@@ -62,8 +61,7 @@ Map exportInventoryCountCsv() {
     List<GenericValue> items = from('InventoryCountItem')
             .where(EntityCondition.makeCondition([
                     EntityCondition.makeCondition('inventoryCountId', EntityOperator.EQUALS, inventoryCount.inventoryCountId),
-                    EntityCondition.makeCondition('statusId', EntityOperator.IN,
-                            ['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'])]))
+                    EntityCondition.makeCondition('statusId', EntityOperator.EQUALS, 'INV_CNTI_CREATED')]))
             .orderBy('itemSeqId').queryList()
     require(items as boolean, 'ProductUiLabels', 'ProductCycleCountNothingToExport',
             [inventoryCountId: inventoryCount.inventoryCountId])
@@ -183,7 +181,7 @@ Map importInventoryCountCsv() {
             skipReason = reason('ProductCycleCountSkipDuplicate', [:])
         } else if (!(quantityText ==~ /\d{1,12}(\.\d{1,6})?/)) {
             skipReason = reason('ProductCycleCountSkipInvalidQuantity', [quantity: quantityText])
-        } else if (!['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].contains(item.statusId)) {
+        } else if (item.statusId != 'INV_CNTI_CREATED') {
             String statusDescription = InventoryCountWorker.describeStatus(delegator, item.statusId, parameters.locale)
             skipReason = reason('ProductCycleCountSkipAlreadyCounted', [status: statusDescription])
         }

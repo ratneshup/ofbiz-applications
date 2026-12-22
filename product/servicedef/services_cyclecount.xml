@@ -141,8 +141,7 @@ under the License.
     <service name="advanceInventoryCountToReview" engine="groovy" auth="true"
             location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
             invoke="advanceInventoryCountToReview">
-        <description>Advance an approved Inventory Count to review once none of its items is still created or
-            in progress. A count that is not approved is left as it is, so the advance is one-way</description>
+        <description>Advance an approved Inventory Count to review once none of its items is still created. A count that is not approved is left as it is, so the advance is one-way</description>
         <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="advanced" type="Boolean" mode="OUT" optional="false"/>
@@ -211,7 +210,7 @@ under the License.
             invoke="submitInventoryCountItem">
         <description>Submit the quantity counted for a created or in-progress Count Item, together with a fresh snapshot of the
             quantity on hand. An exact match completes the item at once (no adjustment); any variance sends it to the
-            Supervisor as submitted. A created item is started and submitted in one step</description>
+            Supervisor as submitted. Only a created item can be submitted</description>
         <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="itemSeqId" type="String" mode="IN" optional="false"/>
@@ -229,7 +228,7 @@ under the License.
             location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountFileServices.groovy"
             invoke="exportInventoryCountCsv">
         <description>Build the CSV of the Count Items of an Inventory Count that are still waiting to be counted (created
-            or in progress): keys, product, location, container ID and an empty counted quantity column. The
+            : keys, product, location, container ID and an empty counted quantity column. The
             system quantity is left out on purpose, so the count stays blind</description>
         <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
@@ -288,7 +287,7 @@ under the License.
     <service name="cancelInventoryCountItem" engine="groovy" auth="true"
             location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
             invoke="cancelInventoryCountItem">
-        <description>Cancel one Inventory Count Item that has not been submitted yet (created or in progress) in a count
+        <description>Cancel one Inventory Count Item that has not been submitted yet (it is still created) in a count
             that is draft, approved or in review. A submitted item has a counted quantity and is rejected, not cancelled. The inventory
             of a cancelled item can be added to another count</description>
         <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>

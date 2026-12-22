@@ -140,7 +140,7 @@ Map cancelInventoryCount() {
 }
 
 /**
- * Cancel one Count Item that has not been submitted: it is created or in progress, so nothing has been counted yet.
+ * Cancel one Count Item that has not been submitted: it is still created, so nothing has been counted yet.
  * It works while the count is a draft, approved or in review, and the count is not touched except that, as with any item
  * leaving work, it moves on to review when this was the last item still to count. An item that has been submitted carries a
  * counted quantity and is rejected by the Supervisor instead, so it is refused here.
@@ -159,7 +159,7 @@ Map cancelInventoryCountItem() {
     GenericValue item = from('InventoryCountItem').where(itemKey).queryOne()
     require(item as boolean, 'ProductUiLabels', 'ProductCycleCountItemNotFound', itemKey)
     require(item.statusId != 'INV_CNTI_SUBMITTED', 'ProductUiLabels', 'ProductCycleCountItemSubmittedReject', itemKey)
-    require(['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].contains(item.statusId), 'ProductUiLabels',
+    require(item.statusId == 'INV_CNTI_CREATED', 'ProductUiLabels',
             'ProductCycleCountItemNotCancellable', [itemSeqId: item.itemSeqId,
             status: InventoryCountWorker.describeStatus(delegator, item.statusId, parameters.locale)])
 
@@ -236,7 +236,7 @@ Map changeInventoryCountItemStatus() {
             changeReason: parameters.changeReason])
     // Only an item that leaves the pre-review statuses can be the last one the count was waiting for, so any other change
     // skips the check and its rescan of the count's items.
-    if (!['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].contains(parameters.statusId)) {
+    if (parameters.statusId != 'INV_CNTI_CREATED') {
         run(service: 'advanceInventoryCountToReview', with: [inventoryCountId: item.inventoryCountId])
     }
     return success([previousStatusId: item.statusId])
@@ -258,7 +258,7 @@ Map advanceInventoryCountToReview() {
     // Counted in the database, not loaded: a file of many rows runs this check once per row.
     long preReviewItems = from('InventoryCountItem').where(EntityCondition.makeCondition([
             EntityCondition.makeCondition('inventoryCountId', EntityOperator.EQUALS, inventoryCount.inventoryCountId),
-            EntityCondition.makeCondition('statusId', EntityOperator.IN, ['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'])])).queryCount()
+            EntityCondition.makeCondition('statusId', EntityOperator.EQUALS, 'INV_CNTI_CREATED')])).queryCount()
     if (preReviewItems > 0 || from('InventoryCountItem').where('inventoryCountId', inventoryCount.inventoryCountId).queryCount() == 0) {
         return success([advanced: false])
     }

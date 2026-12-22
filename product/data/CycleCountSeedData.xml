@@ -36,7 +36,6 @@ under the License.
     <StatusItem statusId="INV_COUNT_CANCELLED" statusTypeId="INV_COUNT_STTS" statusCode="CANCELLED" sequenceId="99" description="Cancelled"/>
 
     <StatusItem statusId="INV_CNTI_CREATED" statusTypeId="INV_CNTI_STTS" statusCode="CREATED" sequenceId="01" description="Created"/>
-    <StatusItem statusId="INV_CNTI_IN_PROGRESS" statusTypeId="INV_CNTI_STTS" statusCode="IN_PROGRESS" sequenceId="02" description="In Progress"/>
     <StatusItem statusId="INV_CNTI_SUBMITTED" statusTypeId="INV_CNTI_STTS" statusCode="SUBMITTED" sequenceId="03" description="Submitted"/>
     <StatusItem statusId="INV_CNTI_COMPLETED" statusTypeId="INV_CNTI_STTS" statusCode="COMPLETED" sequenceId="10" description="Completed"/>
     <StatusItem statusId="INV_CNTI_REJECTED" statusTypeId="INV_CNTI_STTS" statusCode="REJECTED" sequenceId="11" description="Rejected"/>
@@ -50,12 +49,10 @@ under the License.
     <StatusValidChange statusId="INV_COUNT_REVIEW" statusIdTo="INV_COUNT_COMPLETED" transitionName="Complete"/>
     <StatusValidChange statusId="INV_COUNT_REVIEW" statusIdTo="INV_COUNT_CANCELLED" transitionName="Cancel"/>
 
-    <!-- Count Item transitions. Cancel from IN_PROGRESS/SUBMITTED exists to support the header-cancellation cascade. -->
-    <StatusValidChange statusId="INV_CNTI_CREATED" statusIdTo="INV_CNTI_IN_PROGRESS" transitionName="Start"/>
+    <!-- Count Item transitions. Cancel from CREATED/SUBMITTED exists to support the header-cancellation cascade. -->
+    <StatusValidChange statusId="INV_CNTI_CREATED" statusIdTo="INV_CNTI_SUBMITTED" transitionName="Submit"/>
+    <StatusValidChange statusId="INV_CNTI_CREATED" statusIdTo="INV_CNTI_COMPLETED" transitionName="Auto-complete (No Variance)"/>
     <StatusValidChange statusId="INV_CNTI_CREATED" statusIdTo="INV_CNTI_CANCELLED" transitionName="Cancel"/>
-    <StatusValidChange statusId="INV_CNTI_IN_PROGRESS" statusIdTo="INV_CNTI_SUBMITTED" transitionName="Submit"/>
-    <StatusValidChange statusId="INV_CNTI_IN_PROGRESS" statusIdTo="INV_CNTI_COMPLETED" transitionName="Auto-complete (No Variance)"/>
-    <StatusValidChange statusId="INV_CNTI_IN_PROGRESS" statusIdTo="INV_CNTI_CANCELLED" transitionName="Cancel"/>
     <StatusValidChange statusId="INV_CNTI_SUBMITTED" statusIdTo="INV_CNTI_COMPLETED" transitionName="Accept"/>
     <StatusValidChange statusId="INV_CNTI_SUBMITTED" statusIdTo="INV_CNTI_REJECTED" transitionName="Reject"/>
     <StatusValidChange statusId="INV_CNTI_SUBMITTED" statusIdTo="INV_CNTI_CANCELLED" transitionName="Cancel"/>

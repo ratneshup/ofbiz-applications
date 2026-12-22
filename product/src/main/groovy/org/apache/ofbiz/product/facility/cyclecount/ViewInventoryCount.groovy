@@ -85,7 +85,7 @@ if (inventoryCount) {
         row.quantityEditable = countOpenForCorrection && item.statusId == 'INV_CNTI_SUBMITTED'
         // An item that has not been submitted can be cancelled while the count is still open to change; a submitted one is rejected.
         row.cancellable = ['INV_COUNT_CREATED', 'INV_COUNT_APPROVED', 'INV_COUNT_REVIEW'].contains(inventoryCount.statusId) &&
-                ['INV_CNTI_CREATED', 'INV_CNTI_IN_PROGRESS'].contains(item.statusId)
+                item.statusId == 'INV_CNTI_CREATED'
         if (item.quantity != null && item.systemQuantityOnHand != null) {
             row.variance = item.quantity - item.systemQuantityOnHand
         }
