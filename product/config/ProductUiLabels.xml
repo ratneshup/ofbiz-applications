@@ -6469,7 +6469,7 @@
         <value xml:lang="en">Inventory Count ${inventoryCountId} is completed; it holds ${itemCount} item(s).</value>
     </property>
     <property key="ProductCycleCountConfirmAccept">
-        <value xml:lang="en">Accept this count? The inventory will be adjusted to the counted quantity.</value>
+        <value xml:lang="en">On hand will change from ${onHand} to ${newOnHand} (variance ${variance}). Accept this count?</value>
     </property>
     <property key="ProductCycleCountConfirmApprove">
         <value xml:lang="en">Approve this count? Its items open for counting and no more items can be added.</value>

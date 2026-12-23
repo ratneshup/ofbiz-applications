@@ -18,6 +18,8 @@
 */
 package org.apache.ofbiz.product.facility.cyclecount
 
+import org.apache.ofbiz.base.util.UtilFormatOut
+import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.base.util.UtilValidate
 import org.apache.ofbiz.entity.GenericValue
 import org.apache.ofbiz.entity.condition.EntityCondition
@@ -76,6 +78,14 @@ context.reviewItems = items.collect { GenericValue item ->
     row.onHandNow = onHandNow[item.inventoryItemId]
     if (item.quantity != null && item.systemQuantityOnHand != null) {
         row.variance = item.quantity - item.systemQuantityOnHand
+    }
+    // Accept applies the variance to the stock as it is now, which need not end at the counted quantity.
+    if (row.variance != null && row.onHandNow != null) {
+        Map quantities = [onHand: row.onHandNow, newOnHand: row.onHandNow + row.variance, variance: row.variance]
+                .collectEntries { String name, BigDecimal value ->
+                    [name, UtilFormatOut.formatDecimalNumber(value, '#,##0.00', locale)]
+                }
+        row.acceptConfirmation = UtilProperties.getMessage('ProductUiLabels', 'ProductCycleCountConfirmAccept', quantities, locale)
     }
     return row
 }

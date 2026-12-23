@@ -264,7 +264,7 @@ under the License.
         <field name="submittedDate" title="${uiLabelMap.CommonSubmitted}"><display type="date-time"/></field>
         <field name="acceptAction" title=" " widget-style="buttontext" use-when="statusId.equals('INV_CNTI_SUBMITTED')">
             <hyperlink description="${uiLabelMap.ProductCycleCountAccept}" target="acceptInventoryCountItem" link-type="hidden-form"
-                    request-confirmation="true" confirmation-message="${uiLabelMap.ProductCycleCountConfirmAccept}">
+                    request-confirmation="true" confirmation-message="${acceptConfirmation}">
                 <parameter param-name="inventoryCountId"/>
                 <parameter param-name="itemSeqId"/>
                 <parameter param-name="searched" value="Y"/>
