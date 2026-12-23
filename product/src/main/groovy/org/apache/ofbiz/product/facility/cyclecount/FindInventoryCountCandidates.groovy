@@ -52,4 +52,5 @@ if (addingOpen && parameters.searched == 'Y') {
     page.each { Map row -> row.inventoryCountId = inventoryCount.inventoryCountId }
     context.candidateItems = page
     context.candidateItemsSize = matches.size()
+    context.candidatesTruncated = matches.size() == InventoryCountWorker.MAX_MATCHES ? 'Y' : 'N'
 }

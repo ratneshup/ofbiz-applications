@@ -6652,7 +6652,7 @@
         <value xml:lang="en">Inventory Count ${inventoryCountId} is ${statusId}: this is possible only while it is approved or in review.</value>
     </property>
     <property key="ProductCycleCountNotSubmittable">
-        <value xml:lang="en">Count item ${itemSeqId} is ${statusId}: only a created or in-progress item can be submitted.</value>
+        <value xml:lang="en">Count item ${itemSeqId} is ${statusId}: only a created item can be submitted.</value>
     </property>
     <property key="ProductCycleCountNotSubmitted">
         <value xml:lang="en">Count item ${itemSeqId} is ${statusId}: only a submitted item can be decided.</value>
@@ -6662,6 +6662,9 @@
     </property>
     <property key="ProductCycleCountNothingToExport">
         <value xml:lang="en">Inventory Count ${inventoryCountId} has no items waiting to be counted, so there is nothing to export.</value>
+    </property>
+    <property key="ProductCycleCountMatchesTruncated">
+        <value xml:lang="en">Only the first matches are listed. Narrow the search to see the rest.</value>
     </property>
     <property key="ProductCycleCountOnHandNow">
         <value xml:lang="en">On Hand Now</value>

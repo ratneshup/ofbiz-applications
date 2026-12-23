@@ -101,27 +101,51 @@ under the License.
     <FacilityLocation facilityId="WebStoreWarehouse" locationSeqId="CCD_A3_S1_L1_P1" locationTypeEnumId="FLT_PICKLOC" areaId="CCD" aisleId="A3" sectionId="S1" levelId="L1" positionId="P1"/>
     <FacilityLocation facilityId="WebStoreWarehouse" locationSeqId="CCD_A3_S1_L2_P2" locationTypeEnumId="FLT_PICKLOC" areaId="CCD" aisleId="A3" sectionId="S1" levelId="L2" positionId="P2"/>
     <InventoryItem inventoryItemId="CCD_INV_01" inventoryItemTypeId="NON_SERIAL_INV_ITEM" productId="GZ-1000" facilityId="WebStoreWarehouse"
-            locationSeqId="CCD_A1_S1_L1_P1" ownerPartyId="Company" quantityOnHandTotal="40" availableToPromiseTotal="40"/>
+            locationSeqId="CCD_A1_S1_L1_P1" ownerPartyId="Company" currencyUomId="USD" unitCost="2.5"/>
+    <InventoryItemDetail inventoryItemId="CCD_INV_01" inventoryItemDetailSeqId="0001" effectiveDate="2026-11-01 08:00:00.000"
+            quantityOnHandDiff="40" availableToPromiseDiff="40" accountingQuantityDiff="40"/>
     <InventoryItem inventoryItemId="CCD_INV_02" inventoryItemTypeId="NON_SERIAL_INV_ITEM" productId="GZ-1000" facilityId="WebStoreWarehouse"
-            locationSeqId="CCD_A2_S1_L1_P1" ownerPartyId="Company" quantityOnHandTotal="25" availableToPromiseTotal="25"/>
+            locationSeqId="CCD_A2_S1_L1_P1" ownerPartyId="Company" currencyUomId="USD" unitCost="2.5"/>
+    <InventoryItemDetail inventoryItemId="CCD_INV_02" inventoryItemDetailSeqId="0001" effectiveDate="2026-11-01 08:00:00.000"
+            quantityOnHandDiff="25" availableToPromiseDiff="25" accountingQuantityDiff="25"/>
     <InventoryItem inventoryItemId="CCD_INV_03" inventoryItemTypeId="NON_SERIAL_INV_ITEM" productId="GZ-1000" facilityId="WebStoreWarehouse"
-            locationSeqId="CCD_A3_S1_L1_P1" ownerPartyId="Company" quantityOnHandTotal="10" availableToPromiseTotal="10"/>
+            locationSeqId="CCD_A3_S1_L1_P1" ownerPartyId="Company" currencyUomId="USD" unitCost="2.5"/>
+    <InventoryItemDetail inventoryItemId="CCD_INV_03" inventoryItemDetailSeqId="0001" effectiveDate="2026-11-01 08:00:00.000"
+            quantityOnHandDiff="10" availableToPromiseDiff="10" accountingQuantityDiff="10"/>
     <InventoryItem inventoryItemId="CCD_INV_04" inventoryItemTypeId="NON_SERIAL_INV_ITEM" productId="GZ-1001" facilityId="WebStoreWarehouse"
-            locationSeqId="CCD_A1_S1_L1_P1" ownerPartyId="Company" quantityOnHandTotal="30" availableToPromiseTotal="30"/>
+            locationSeqId="CCD_A1_S1_L1_P1" ownerPartyId="Company" currencyUomId="USD" unitCost="2.5"/>
+    <InventoryItemDetail inventoryItemId="CCD_INV_04" inventoryItemDetailSeqId="0001" effectiveDate="2026-11-01 08:00:00.000"
+            quantityOnHandDiff="30" availableToPromiseDiff="30" accountingQuantityDiff="30"/>
     <InventoryItem inventoryItemId="CCD_INV_05" inventoryItemTypeId="NON_SERIAL_INV_ITEM" productId="GZ-1001" facilityId="WebStoreWarehouse"
-            locationSeqId="CCD_A1_S1_L2_P1" ownerPartyId="Company" quantityOnHandTotal="12" availableToPromiseTotal="12"/>
+            locationSeqId="CCD_A1_S1_L2_P1" ownerPartyId="Company" currencyUomId="USD" unitCost="2.5"/>
+    <InventoryItemDetail inventoryItemId="CCD_INV_05" inventoryItemDetailSeqId="0001" effectiveDate="2026-11-01 08:00:00.000"
+            quantityOnHandDiff="12" availableToPromiseDiff="12" accountingQuantityDiff="12"/>
     <InventoryItem inventoryItemId="CCD_INV_06" inventoryItemTypeId="NON_SERIAL_INV_ITEM" productId="GZ-1001" facilityId="WebStoreWarehouse"
-            locationSeqId="CCD_A2_S2_L1_P1" ownerPartyId="Company" quantityOnHandTotal="18" availableToPromiseTotal="18"/>
+            locationSeqId="CCD_A2_S2_L1_P1" ownerPartyId="Company" currencyUomId="USD" unitCost="2.5"/>
+    <InventoryItemDetail inventoryItemId="CCD_INV_06" inventoryItemDetailSeqId="0001" effectiveDate="2026-11-01 08:00:00.000"
+            quantityOnHandDiff="18" availableToPromiseDiff="18" accountingQuantityDiff="18"/>
     <InventoryItem inventoryItemId="CCD_INV_07" inventoryItemTypeId="NON_SERIAL_INV_ITEM" productId="GZ-1004" facilityId="WebStoreWarehouse"
-            locationSeqId="CCD_A1_S1_L2_P1" ownerPartyId="Company" quantityOnHandTotal="50" availableToPromiseTotal="50"/>
+            locationSeqId="CCD_A1_S1_L2_P1" ownerPartyId="Company" currencyUomId="USD" unitCost="2.5"/>
+    <InventoryItemDetail inventoryItemId="CCD_INV_07" inventoryItemDetailSeqId="0001" effectiveDate="2026-11-01 08:00:00.000"
+            quantityOnHandDiff="50" availableToPromiseDiff="50" accountingQuantityDiff="50"/>
     <InventoryItem inventoryItemId="CCD_INV_08" inventoryItemTypeId="NON_SERIAL_INV_ITEM" productId="GZ-1004" facilityId="WebStoreWarehouse"
-            locationSeqId="CCD_A2_S1_L1_P1" ownerPartyId="Company" quantityOnHandTotal="8" availableToPromiseTotal="8"/>
+            locationSeqId="CCD_A2_S1_L1_P1" ownerPartyId="Company" currencyUomId="USD" unitCost="2.5"/>
+    <InventoryItemDetail inventoryItemId="CCD_INV_08" inventoryItemDetailSeqId="0001" effectiveDate="2026-11-01 08:00:00.000"
+            quantityOnHandDiff="8" availableToPromiseDiff="8" accountingQuantityDiff="8"/>
     <InventoryItem inventoryItemId="CCD_INV_09" inventoryItemTypeId="NON_SERIAL_INV_ITEM" productId="GZ-1004" facilityId="WebStoreWarehouse"
-            locationSeqId="CCD_A3_S1_L2_P2" ownerPartyId="Company" quantityOnHandTotal="22" availableToPromiseTotal="22"/>
+            locationSeqId="CCD_A3_S1_L2_P2" ownerPartyId="Company" currencyUomId="USD" unitCost="2.5"/>
+    <InventoryItemDetail inventoryItemId="CCD_INV_09" inventoryItemDetailSeqId="0001" effectiveDate="2026-11-01 08:00:00.000"
+            quantityOnHandDiff="22" availableToPromiseDiff="22" accountingQuantityDiff="22"/>
     <InventoryItem inventoryItemId="CCD_INV_10" inventoryItemTypeId="NON_SERIAL_INV_ITEM" productId="WG-1111" facilityId="WebStoreWarehouse"
-            locationSeqId="CCD_A2_S2_L1_P1" ownerPartyId="Company" quantityOnHandTotal="15" availableToPromiseTotal="15"/>
+            locationSeqId="CCD_A2_S2_L1_P1" ownerPartyId="Company" currencyUomId="USD" unitCost="2.5"/>
+    <InventoryItemDetail inventoryItemId="CCD_INV_10" inventoryItemDetailSeqId="0001" effectiveDate="2026-11-01 08:00:00.000"
+            quantityOnHandDiff="15" availableToPromiseDiff="15" accountingQuantityDiff="15"/>
     <InventoryItem inventoryItemId="CCD_INV_11" inventoryItemTypeId="NON_SERIAL_INV_ITEM" productId="WG-1111" facilityId="WebStoreWarehouse"
-            locationSeqId="CCD_A3_S1_L1_P1" ownerPartyId="Company" quantityOnHandTotal="60" availableToPromiseTotal="60"/>
+            locationSeqId="CCD_A3_S1_L1_P1" ownerPartyId="Company" currencyUomId="USD" unitCost="2.5"/>
+    <InventoryItemDetail inventoryItemId="CCD_INV_11" inventoryItemDetailSeqId="0001" effectiveDate="2026-11-01 08:00:00.000"
+            quantityOnHandDiff="60" availableToPromiseDiff="60" accountingQuantityDiff="60"/>
     <InventoryItem inventoryItemId="CCD_INV_12" inventoryItemTypeId="NON_SERIAL_INV_ITEM" productId="WG-1111" facilityId="WebStoreWarehouse"
-            locationSeqId="CCD_A3_S1_L2_P2" ownerPartyId="Company" quantityOnHandTotal="5" availableToPromiseTotal="5"/>
+            locationSeqId="CCD_A3_S1_L2_P2" ownerPartyId="Company" currencyUomId="USD" unitCost="2.5"/>
+    <InventoryItemDetail inventoryItemId="CCD_INV_12" inventoryItemDetailSeqId="0001" effectiveDate="2026-11-01 08:00:00.000"
+            quantityOnHandDiff="5" availableToPromiseDiff="5" accountingQuantityDiff="5"/>
 </entity-engine-xml>

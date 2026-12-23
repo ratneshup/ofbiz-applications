@@ -22,6 +22,7 @@ import org.apache.ofbiz.entity.Delegator
 import org.apache.ofbiz.entity.GenericValue
 import org.apache.ofbiz.entity.condition.EntityCondition
 import org.apache.ofbiz.entity.condition.EntityOperator
+import org.apache.ofbiz.entity.util.EntityListIterator
 import org.apache.ofbiz.entity.util.EntityQuery
 
 /**
@@ -68,18 +69,26 @@ final class InventoryCountWorker {
                 conditions << EntityCondition.makeCondition(field, EntityOperator.EQUALS, criteria[field])
             }
         }
-        List<GenericValue> inventoryItems = EntityQuery.use(delegator).from('InventoryItemAndLocation').where(conditions)
-                .orderBy('locationSeqId', 'productId', 'inventoryItemId').maxRows(MAX_MATCHES).queryList()
-        if (!inventoryItems) {
-            return []
+        // What cannot be counted for lack of stock or location is left out by the query, so that it never fills up the matches.
+        conditions << EntityCondition.makeCondition('quantityOnHandTotal', EntityOperator.GREATER_THAN, BigDecimal.ZERO)
+        conditions << EntityCondition.makeCondition('locationSeqId', EntityOperator.NOT_EQUAL, null)
+        // Stock in an open count can only be told apart afterwards, so matches are read in batches until enough remain.
+        List<Map> candidates = []
+        EntityListIterator iterator = EntityQuery.use(delegator).from('InventoryItemAndLocation').where(conditions)
+                .orderBy('locationSeqId', 'productId', 'inventoryItemId').queryIterator()
+        try {
+            List<GenericValue> batch = nextBatch(iterator)
+            while (batch && candidates.size() < MAX_MATCHES) {
+                Map<String, String> openCountOf = openCountsOf(delegator, batch*.inventoryItemId)
+                candidates.addAll(batch.findAll { GenericValue inventoryItem ->
+                    unusableReasonKey(inventoryItem, openCountOf[inventoryItem.inventoryItemId]) == null
+                }.collect { GenericValue inventoryItem -> new HashMap(inventoryItem.getAllFields()) })
+                batch = nextBatch(iterator)
+            }
+        } finally {
+            iterator.close()
         }
-
-        Map<String, String> openCountOf = openCountsOf(delegator, inventoryItems*.inventoryItemId)
-
-        // The query orders by location, so the list is in the location order of the search.
-        return inventoryItems.findAll { GenericValue inventoryItem ->
-            unusableReasonKey(inventoryItem, openCountOf[inventoryItem.inventoryItemId]) == null
-        }.collect { GenericValue inventoryItem -> new HashMap(inventoryItem.getAllFields()) }
+        return candidates.take(MAX_MATCHES)
     }
 
     /**
@@ -166,5 +175,15 @@ final class InventoryCountWorker {
     }
 
     private InventoryCountWorker() { }
+
+    /** The next MAX_MATCHES rows of the iterator, fewer at its end. */
+    private static List<GenericValue> nextBatch(EntityListIterator iterator) {
+        List<GenericValue> batch = []
+        GenericValue row
+        while (batch.size() < MAX_MATCHES && (row = iterator.next()) != null) {
+            batch << row
+        }
+        return batch
+    }
 
 }

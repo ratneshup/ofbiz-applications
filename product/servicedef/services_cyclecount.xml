@@ -209,7 +209,7 @@ under the License.
     <service name="submitInventoryCountItem" engine="groovy" auth="true"
             location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountItemServices.groovy"
             invoke="submitInventoryCountItem">
-        <description>Submit the quantity counted for a created or in-progress Count Item, together with a fresh snapshot of the
+        <description>Submit the quantity counted for a created Count Item, together with a fresh snapshot of the
             quantity on hand. An exact match completes the item at once (no adjustment); any variance sends it to the
             Supervisor as submitted. Only a created item can be submitted</description>
         <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
@@ -228,9 +228,8 @@ under the License.
     <service name="exportInventoryCountCsv" engine="groovy" auth="true"
             location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountFileServices.groovy"
             invoke="exportInventoryCountCsv">
-        <description>Build the CSV of the Count Items of an Inventory Count that are still waiting to be counted (created
-            : keys, product, location, container ID and an empty counted quantity column. The
-            system quantity is left out on purpose, so the count stays blind</description>
+        <description>Build the CSV of the Count Items of an Inventory Count that are still waiting to be counted (created): keys, product, location,
+            container ID and an empty counted quantity column. The system quantity is left out on purpose, so the count stays blind</description>
         <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
         <attribute name="csvContent" type="String" mode="OUT" optional="false"/>
@@ -243,7 +242,7 @@ under the License.
         <description>Read the counted quantities of a CSV filled in away from the system (see exportInventoryCountCsv) and submit them,
             one Count Item per row, each row in a transaction of its own (the service itself runs in none, so that no transaction
             stays open for the whole file). A row that cannot be applied is skipped and reported with
-            its reason while the others are still applied. Only created and in-progress items are submitted, and only while the
+            its reason while the others are still applied. Only created items are submitted, and only while the
             Inventory Count is approved or in review</description>
         <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
         <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>

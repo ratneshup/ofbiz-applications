@@ -311,6 +311,14 @@ under the License.
                                             <widgets>
                                                 <screenlet title="${uiLabelMap.ProductCycleCountMatches}">
                                                     <label text="${uiLabelMap.ProductCycleCountMatchesSummary}"/>
+                                                    <section>
+                                                        <condition>
+                                                            <if-compare field="candidatesTruncated" operator="equals" value="Y"/>
+                                                        </condition>
+                                                        <widgets>
+                                                            <label text="${uiLabelMap.ProductCycleCountMatchesTruncated}"/>
+                                                        </widgets>
+                                                    </section>
                                                     <include-form name="ListCountCandidates" location="component://product/widget/facility/CycleCountForms.xml"/>
                                                 </screenlet>
                                             </widgets>

@@ -50,8 +50,7 @@ under the License.
     </context-param>
 
     <filter>
-        <display-name>
-            </display-name>
+        <display-name>ControlFilter</display-name>
         <filter-name>ControlFilter</filter-name>
         <filter-class>org.apache.ofbiz.webapp.control.ControlFilter</filter-class>
         <init-param>

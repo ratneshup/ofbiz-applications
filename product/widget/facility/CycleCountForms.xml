@@ -137,7 +137,7 @@ under the License.
         <field name="createdByUserLogin" title="${uiLabelMap.CommonCreatedBy}"><display/></field>
     </form>
 
-    <grid name="ListInventoryCountItems" list-name="inventoryCountItems"
+    <grid name="ListInventoryCountItems" list-name="inventoryCountItems" paginate-target="ViewInventoryCount"
         header-row-style="header-row-2" odd-row-style="alternate-row" default-table-style="basic-table hover-bar">
         <field name="itemSeqId" title="${uiLabelMap.CommonItem}"><display/></field>
         <field name="statusId" title="${uiLabelMap.CommonStatus}"><display-entity entity-name="StatusItem"/></field>
@@ -299,7 +299,7 @@ under the License.
         <field name="submitButton" title="${uiLabelMap.CommonUpload}"><submit button-type="button"/></field>
     </form>
 
-    <grid name="ListInventoryCountImportSkipped" list-name="importSkippedRows"
+    <grid name="ListInventoryCountImportSkipped" list-name="importSkippedRows" paginate="false"
         header-row-style="header-row-2" odd-row-style="alternate-row" default-table-style="basic-table hover-bar">
         <field name="rowNumber" title="${uiLabelMap.ProductCycleCountCsvRow}"><display/></field>
         <field name="itemSeqId" title="${uiLabelMap.CommonItem}"><display/></field>
