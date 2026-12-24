@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://ofbiz.apache.org/Widget-Form" xsi:schemaLocation="http://ofbiz.apache.org/Widget-Form http://ofbiz.apache.org/dtds/widget-form.xsd">
+
+    <form name="FindInventoryCycleCountParams" type="single" target="FindInventoryCycleCount" default-map-name="parameters"
+        header-row-style="header-row" default-table-style="basic-table">
+        <field name="inventoryCountId" title="${uiLabelMap.ProductCycleCountId}"><text/></field>
+        <field name="facilityId" title="${uiLabelMap.ProductFacility}">
+            <drop-down allow-empty="true">
+                <entity-options entity-name="Facility" key-field-name="facilityId" description="${facilityName} [${facilityId}]">
+                    <entity-order-by field-name="facilityName"/>
+                </entity-options>
+            </drop-down>
+        </field>
+        <field name="statusId" title="${uiLabelMap.CommonStatus}">
+            <drop-down allow-empty="true">
+                <entity-options entity-name="StatusItem" key-field-name="statusId">
+                    <entity-constraint name="statusTypeId" operator="equals" value="INV_COUNT_STTS"/>
+                    <entity-order-by field-name="sequenceId"/>
+                </entity-options>
+            </drop-down>
+        </field>
+        <field name="countName" title="${uiLabelMap.ProductCycleCountName}"><text/></field>
+        <field name="dueDateFrom" title="${uiLabelMap.ProductCycleCountDueFrom}"><date-time/></field>
+        <field name="dueDateThru" title="${uiLabelMap.ProductCycleCountDueThru}"><date-time/></field>
+        <field name="submitButton" title="${uiLabelMap.CommonFind}"><submit button-type="button"/></field>
+    </form>
+
+    <grid name="ListInventoryCycleCountItems" list-name="inventoryCounts" paginate-target="FindInventoryCycleCount"
+        override-list-size="${inventoryCountsSize}"
+        header-row-style="header-row-2" odd-row-style="alternate-row" default-table-style="basic-table hover-bar">
+        <field name="inventoryCountId" title="${uiLabelMap.ProductCycleCountId}" widget-style="buttontext">
+            <hyperlink description="${inventoryCountId}" target="ViewInventoryCount">
+                <parameter param-name="inventoryCountId"/>
+            </hyperlink>
+        </field>
+        <field name="countName" title="${uiLabelMap.ProductCycleCountName}"><display/></field>
+        <field name="facilityId" title="${uiLabelMap.ProductFacility}">
+            <display-entity entity-name="Facility" description="${facilityName} [${facilityId}]"/>
+        </field>
+        <field name="statusId" title="${uiLabelMap.CommonStatus}"><display-entity entity-name="StatusItem"/></field>
+        <field name="dueDate" title="${uiLabelMap.ProductCycleCountDueDate}"><display type="date-time"/></field>
+        <field name="progress" title="${uiLabelMap.ProductCycleCountProgress}">
+            <display description="${terminalItems} / ${totalItems}"/>
+        </field>
+        <field name="createdDate" title="${uiLabelMap.ProductCreatedDate}"><display type="date-time"/></field>
+        <field name="createdByUserLogin" title="${uiLabelMap.CommonCreatedBy}"><display/></field>
+    </grid>
+
+    <form name="CreateInventoryCountParams" type="single" target="createCycleCount" default-map-name="parameters"
+        header-row-style="header-row" default-table-style="basic-table">
+        <field name="countName" title="${uiLabelMap.ProductCycleCountName}"><text/></field>
+        <field name="facilityId" title="${uiLabelMap.ProductFacility}" required-field="true">
+            <drop-down allow-empty="false">
+                <entity-options entity-name="Facility" key-field-name="facilityId" description="${facilityName} [${facilityId}]">
+                    <entity-order-by field-name="facilityName"/>
+                </entity-options>
+            </drop-down>
+        </field>
+        <field name="dueDate" title="${uiLabelMap.ProductCycleCountDueDate}" required-field="true"><date-time/></field>
+        <field name="submitButton" title="${uiLabelMap.ProductCycleCountCreate}"><submit button-type="button"/></field>
+    </form>
+
+    <form name="FindCountCandidatesParams" type="single" target="AddInventoryCountItems" default-map-name="parameters"
+        header-row-style="header-row" default-table-style="basic-table">
+        <field name="searched"><hidden value="Y"/></field>
+        <field name="inventoryCountId"><hidden/></field>
+        <field name="facilityDisplay" title="${uiLabelMap.ProductFacility}" entry-name="facilityDisplay"><display description="${facilityDisplay}"/></field>
+        <field name="productId" title="${uiLabelMap.ProductProductId}"><lookup target-form-name="LookupProduct"/></field>
+        <field name="locationSeqId" title="${uiLabelMap.ProductFacilityLocation}"><text size="19" maxlength="20"/></field>
+        <field name="areaId" title="${uiLabelMap.CommonArea}"><text size="19" maxlength="20"/></field>
+        <field name="aisleId" title="${uiLabelMap.ProductAisle}"><text size="19" maxlength="20"/></field>
+        <field name="sectionId" title="${uiLabelMap.ProductSection}"><text size="19" maxlength="20"/></field>
+        <field name="levelId" title="${uiLabelMap.ProductLevel}"><text size="19" maxlength="20"/></field>
+        <field name="positionId" title="${uiLabelMap.ProductPosition}"><text size="19" maxlength="20"/></field>
+        <field name="containerId" title="${uiLabelMap.ProductCycleCountContainerId}"><text/></field>
+        <field name="lotId" title="${uiLabelMap.ProductLotId}"><text size="19" maxlength="20"/></field>
+        <field name="serialNumber" title="${uiLabelMap.ProductSerialNumber}"><text size="19" maxlength="60"/></field>
+        <field name="receivedFrom" title="${uiLabelMap.ProductCycleCountReceivedFrom}"><date-time/></field>
+        <field name="receivedThru" title="${uiLabelMap.ProductCycleCountReceivedThru}"><date-time/></field>
+        <field name="submitButton" title="${uiLabelMap.CommonFind}"><submit button-type="button"/></field>
+    </form>
+
+    <form name="ListCountCandidates" type="multi" use-row-submit="true" list-name="candidateItems" target="addInventoryCountItems?inventoryCountId=${inventoryCount.inventoryCountId}"
+        paginate-target="AddInventoryCountItems" override-list-size="${candidateItemsSize}"
+        header-row-style="header-row-2" odd-row-style="alternate-row" default-table-style="basic-table hover-bar">
+        <field name="_rowSubmit" title="${uiLabelMap.CommonSelect}"><check/></field>
+        <field name="inventoryItemId" title="${uiLabelMap.ProductInventoryItemId}"><display/></field>
+        <field name="productId" title="${uiLabelMap.ProductProductId}"><display/></field>
+        <field name="internalName" title="${uiLabelMap.ProductInternalName}"><display/></field>
+        <field name="locationSeqId" title="${uiLabelMap.ProductFacilityLocation}"><display/></field>
+        <field name="areaId" title="${uiLabelMap.CommonArea}"><display/></field>
+        <field name="aisleId" title="${uiLabelMap.ProductAisle}"><display/></field>
+        <field name="sectionId" title="${uiLabelMap.ProductSection}"><display/></field>
+        <field name="levelId" title="${uiLabelMap.ProductLevel}"><display/></field>
+        <field name="positionId" title="${uiLabelMap.ProductPosition}"><display/></field>
+        <field name="containerId" title="${uiLabelMap.ProductCycleCountContainerId}"><display/></field>
+        <field name="lotId" title="${uiLabelMap.ProductLotId}"><display/></field>
+        <field name="datetimeReceived" title="${uiLabelMap.ProductDateReceived}"><display type="date-time"/></field>
+        <field name="quantityOnHandTotal" title="${uiLabelMap.ProductCycleCountSystemQty}"><display description="${groovy: quantityOnHandTotal == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(quantityOnHandTotal, '#,##0.00####', locale)}"/></field>
+        <field name="inventoryCountId"><hidden/></field>
+        <field name="submitButton" title="${uiLabelMap.ProductCycleCountAddSelected}"><submit button-type="button"/></field>
+    </form>
+
+    <form name="ViewInventoryCountDetails" type="single" default-map-name="inventoryCount"
+        header-row-style="header-row" default-table-style="basic-table">
+        <field name="inventoryCountId" title="${uiLabelMap.ProductCycleCountId}"><display/></field>
+        <field name="countName" title="${uiLabelMap.ProductCycleCountName}"><display/></field>
+        <field name="facilityId" title="${uiLabelMap.ProductFacility}">
+            <display-entity entity-name="Facility" description="${facilityName} [${facilityId}]"/>
+        </field>
+        <field name="statusId" title="${uiLabelMap.CommonStatus}"><display-entity entity-name="StatusItem"/></field>
+        <field name="dueDate" title="${uiLabelMap.ProductCycleCountDueDate}"><display type="date-time"/></field>
+        <field name="progress" title="${uiLabelMap.ProductCycleCountProgress}" entry-name="inventoryCountId">
+            <display description="${terminalItems} / ${totalItems}"/>
+        </field>
+        <field name="createdDate" title="${uiLabelMap.ProductCreatedDate}"><display type="date-time"/></field>
+        <field name="createdByUserLogin" title="${uiLabelMap.CommonCreatedBy}"><display/></field>
+    </form>
+
+    <grid name="ListInventoryCountItems" list-name="inventoryCountItems" paginate-target="ViewInventoryCount"
+        header-row-style="header-row-2" odd-row-style="alternate-row" default-table-style="basic-table hover-bar">
+        <field name="itemSeqId" title="${uiLabelMap.CommonItem}"><display/></field>
+        <field name="statusId" title="${uiLabelMap.CommonStatus}"><display-entity entity-name="StatusItem"/></field>
+        <field name="productId" title="${uiLabelMap.ProductProductId}">
+            <hyperlink description="${productId}" target="/catalog/control/EditProduct" target-type="inter-app">
+                <parameter param-name="productId"/>
+            </hyperlink>
+        </field>
+        <field name="internalName" title="${uiLabelMap.ProductInternalName}"><display/></field>
+        <field name="locationSeqId" title="${uiLabelMap.ProductFacilityLocation}" widget-style="buttontext">
+            <hyperlink description="${locationSeqId}" target="EditFacilityLocation">
+                <parameter param-name="facilityId"/>
+                <parameter param-name="locationSeqId"/>
+            </hyperlink>
+        </field>
+        <field name="inventoryItemId" widget-style="buttontext">
+            <hyperlink description="${inventoryItemId}" target="EditInventoryItem">
+                <parameter param-name="inventoryItemId"/>
+                <parameter param-name="facilityId"/>
+            </hyperlink>
+        </field>
+        <field name="containerId" title="${uiLabelMap.ProductCycleCountContainerId}"><display/></field>
+        <field name="lotId" title="${uiLabelMap.ProductLotId}"><display/></field>
+        <field name="datetimeReceived" title="${uiLabelMap.ProductDateReceived}"><display type="date-time"/></field>
+        <field name="systemQuantityOnHand" title="${uiLabelMap.ProductCycleCountSystemQty}"><display description="${groovy: systemQuantityOnHand == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(systemQuantityOnHand, '#,##0.00####', locale)}"/></field>
+        <!-- A quantity the Supervisor corrected after it was submitted is marked as edited. -->
+        <field name="quantity" title="${uiLabelMap.ProductCycleCountCountedQty}" use-when="quantityEdited">
+            <display description="${groovy: org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(quantity, '#,##0.00####', locale)} ${uiLabelMap.ProductCycleCountEditedMark}"/>
+        </field>
+        <field name="quantity" title="${uiLabelMap.ProductCycleCountCountedQty}" use-when="!quantityEdited"><display description="${groovy: quantity == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(quantity, '#,##0.00####', locale)}"/></field>
+        <!-- Red for a negative variance, green for a positive one, plain for none or zero. -->
+        <field name="variance" title="${uiLabelMap.ProductCycleCountVariance}" use-when="variance != null &amp;&amp; variance &lt; 0"
+            widget-style="cycleCountVarianceNegative"><display description="${groovy: variance == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(variance, '#,##0.00####', locale)}"/></field>
+        <field name="variance" title="${uiLabelMap.ProductCycleCountVariance}" use-when="variance != null &amp;&amp; variance &gt; 0"
+            widget-style="cycleCountVariancePositive"><display description="${groovy: variance == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(variance, '#,##0.00####', locale)}"/></field>
+        <field name="variance" title="${uiLabelMap.ProductCycleCountVariance}" use-when="variance == null || variance == 0"><display description="${groovy: variance == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(variance, '#,##0.00####', locale)}"/></field>
+        <field name="countedByUserLogin" title="${uiLabelMap.ProductCycleCountCountedBy}"><display/></field>
+        <!-- Only a Submitted item has a quantity to correct. -->
+        <field name="editQuantity" title=" " use-when="quantityEditable" widget-style="buttontext">
+            <hyperlink description="${uiLabelMap.ProductCycleCountEditQuantity}" target="EditInventoryCountItemQuantity">
+                <parameter param-name="inventoryCountId"/>
+                <parameter param-name="itemSeqId"/>
+            </hyperlink>
+        </field>
+        <field name="editQuantity" title=" " use-when="!quantityEditable"><display description=" "/></field>
+    </grid>
+
+    <!-- The same list with a Select column, so that the items that can still be cancelled are ticked and cancelled in one go.
+         A list always draws the header of a column even when the field is hidden for a row, so the screen shows this form
+         only while some item can be cancelled and the plain grid otherwise. -->
+    <form name="ListCancellableInventoryCountItems" extends="ListInventoryCountItems" type="multi" use-row-submit="true"
+        target="cancelInventoryCountItems?inventoryCountId=${inventoryCount.inventoryCountId}">
+        <field name="_rowSubmit" title="${uiLabelMap.CommonSelect}" use-when="cancellable"><check/></field>
+        <field name="inventoryCountId"><hidden/></field>
+        <field name="submitButton" title="${uiLabelMap.ProductCycleCountCancelItems}">
+            <submit button-type="button" confirmation-message="${uiLabelMap.ProductCycleCountConfirmCancelItems}"/>
+        </field>
+        <sort-order>
+            <sort-field name="_rowSubmit"/>
+        </sort-order>
+    </form>
+
+    <form name="EditInventoryCountItemQuantityForm" type="single" target="updateInventoryCountItemQuantity"
+        default-map-name="inventoryCountItem" header-row-style="header-row" default-table-style="basic-table">
+        <field name="inventoryCountId"><hidden/></field>
+        <field name="itemSeqId"><hidden/></field>
+        <field name="productId" title="${uiLabelMap.ProductProductId}"><display/></field>
+        <field name="systemQuantityOnHand" title="${uiLabelMap.ProductCycleCountSystemQty}"><display description="${groovy: systemQuantityOnHand == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(systemQuantityOnHand, '#,##0.00####', locale)}"/></field>
+        <field name="currentQuantity" title="${uiLabelMap.ProductCycleCountCountedQty}"><display description="${groovy: inventoryCountItem.quantity == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(inventoryCountItem.quantity, '#,##0.00####', locale)}"/></field>
+        <field name="quantity" title="${uiLabelMap.ProductCycleCountNewQuantity}" required-field="true"><text size="12" maxlength="20"/></field>
+        <field name="changeReason" title="${uiLabelMap.ProductCycleCountQuantityReason}" required-field="true"><text size="60" maxlength="150"/></field>
+        <field name="submitButton" title="${uiLabelMap.CommonUpdate}"><submit button-type="button"/></field>
+    </form>
+
+    <form name="FindReviewItemsParams" type="single" target="ReviewCycleCount" default-map-name="parameters"
+        header-row-style="header-row" default-table-style="basic-table">
+        <field name="searched"><hidden value="Y"/></field>
+        <field name="itemStatusId" title="${uiLabelMap.CommonStatus}">
+            <drop-down allow-empty="false">
+                <option key="INV_CNTI_SUBMITTED" description="${uiLabelMap.ProductCycleCountAwaitingDecision}"/>
+                <option key="INV_CNTI_REJECTED" description="${uiLabelMap.CommonRejected}"/>
+            </drop-down>
+        </field>
+        <field name="reviewInventoryCountId" title="${uiLabelMap.ProductCycleCountId}"><text/></field>
+        <field name="reviewFacilityId" title="${uiLabelMap.ProductFacility}">
+            <drop-down allow-empty="true">
+                <entity-options entity-name="Facility" key-field-name="facilityId" description="${facilityName} [${facilityId}]">
+                    <entity-order-by field-name="facilityName"/>
+                </entity-options>
+            </drop-down>
+        </field>
+        <field name="reviewProductId" title="${uiLabelMap.ProductProductId}"><lookup target-form-name="LookupProduct"/></field>
+        <field name="reviewLocationSeqId" title="${uiLabelMap.ProductFacilityLocation}"><text/></field>
+        <field name="reviewCountedBy" title="${uiLabelMap.ProductCycleCountCountedBy}"><text/></field>
+        <field name="submitButton" title="${uiLabelMap.CommonFind}"><submit button-type="button"/></field>
+    </form>
+
+    <grid name="ListReviewItems" list-name="reviewItems" paginate-target="ReviewCycleCount"
+        override-list-size="${reviewItemsSize}"
+        header-row-style="header-row-2" odd-row-style="alternate-row" default-table-style="basic-table hover-bar">
+        <field name="inventoryCountId" title="${uiLabelMap.ProductCycleCountId}" widget-style="buttontext">
+            <hyperlink description="${inventoryCountId}" target="ViewInventoryCount">
+                <parameter param-name="inventoryCountId"/>
+            </hyperlink>
+        </field>
+        <field name="itemSeqId" title="${uiLabelMap.CommonItem}"><display/></field>
+        <field name="productId" title="${uiLabelMap.ProductProductId}">
+            <hyperlink description="${productId}" target="/catalog/control/EditProduct" target-type="inter-app">
+                <parameter param-name="productId"/>
+            </hyperlink>
+        </field>
+        <field name="internalName" title="${uiLabelMap.ProductInternalName}"><display/></field>
+        <field name="locationSeqId" title="${uiLabelMap.ProductFacilityLocation}"><display/></field>
+        <field name="systemQuantityOnHand" title="${uiLabelMap.ProductCycleCountSystemQty}"><display description="${groovy: systemQuantityOnHand == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(systemQuantityOnHand, '#,##0.00####', locale)}"/></field>
+        <field name="quantity" title="${uiLabelMap.ProductCycleCountCountedQty}"><display description="${groovy: quantity == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(quantity, '#,##0.00####', locale)}"/></field>
+        <!-- Red for a negative variance, green for a positive one, plain for none or zero. -->
+        <field name="variance" title="${uiLabelMap.ProductCycleCountVariance}" use-when="variance != null &amp;&amp; variance &lt; 0"
+            widget-style="cycleCountVarianceNegative"><display description="${groovy: variance == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(variance, '#,##0.00####', locale)}"/></field>
+        <field name="variance" title="${uiLabelMap.ProductCycleCountVariance}" use-when="variance != null &amp;&amp; variance &gt; 0"
+            widget-style="cycleCountVariancePositive"><display description="${groovy: variance == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(variance, '#,##0.00####', locale)}"/></field>
+        <field name="variance" title="${uiLabelMap.ProductCycleCountVariance}" use-when="variance == null || variance == 0"><display description="${groovy: variance == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(variance, '#,##0.00####', locale)}"/></field>
+        <field name="onHandNow" title="${uiLabelMap.ProductCycleCountOnHandNow}"><display description="${groovy: onHandNow == null ? '' : org.apache.ofbiz.base.util.UtilFormatOut.formatDecimalNumber(onHandNow, '#,##0.00####', locale)}"/></field>
+        <field name="countedByUserLogin" title="${uiLabelMap.ProductCycleCountCountedBy}"><display/></field>
+        <field name="submittedDate" title="${uiLabelMap.CommonSubmitted}"><display type="date-time"/></field>
+        <field name="acceptAction" title=" " widget-style="buttontext" use-when="canDecide &amp;&amp; statusId.equals('INV_CNTI_SUBMITTED')">
+            <hyperlink description="${uiLabelMap.ProductCycleCountAccept}" target="acceptInventoryCountItem" link-type="hidden-form"
+                    request-confirmation="true" confirmation-message="${acceptConfirmation}">
+                <parameter param-name="inventoryCountId"/>
+                <parameter param-name="itemSeqId"/>
+                <parameter param-name="searched" value="Y"/>
+                <parameter param-name="reviewInventoryCountId" from-field="parameters.reviewInventoryCountId"/>
+                <parameter param-name="reviewFacilityId" from-field="parameters.reviewFacilityId"/>
+                <parameter param-name="itemStatusId" from-field="parameters.itemStatusId"/>
+                <parameter param-name="reviewProductId" from-field="parameters.reviewProductId"/>
+                <parameter param-name="reviewLocationSeqId" from-field="parameters.reviewLocationSeqId"/>
+                <parameter param-name="reviewCountedBy" from-field="parameters.reviewCountedBy"/>
+            </hyperlink>
+        </field>
+        <field name="rejectAction" title=" " widget-style="buttontext" use-when="canDecide &amp;&amp; statusId.equals('INV_CNTI_SUBMITTED')">
+            <hyperlink description="${uiLabelMap.ProductCycleCountReject}" target="rejectInventoryCountItem" link-type="hidden-form"
+                    request-confirmation="true" confirmation-message="${uiLabelMap.ProductCycleCountConfirmReject}">
+                <parameter param-name="inventoryCountId"/>
+                <parameter param-name="itemSeqId"/>
+                <parameter param-name="searched" value="Y"/>
+                <parameter param-name="reviewInventoryCountId" from-field="parameters.reviewInventoryCountId"/>
+                <parameter param-name="reviewFacilityId" from-field="parameters.reviewFacilityId"/>
+                <parameter param-name="itemStatusId" from-field="parameters.itemStatusId"/>
+                <parameter param-name="reviewProductId" from-field="parameters.reviewProductId"/>
+                <parameter param-name="reviewLocationSeqId" from-field="parameters.reviewLocationSeqId"/>
+                <parameter param-name="reviewCountedBy" from-field="parameters.reviewCountedBy"/>
+            </hyperlink>
+        </field>
+    </grid>
+
+    <form name="UploadInventoryCountCsv" type="upload" target="ImportInventoryCountCsv" default-map-name="inventoryCount"
+        header-row-style="header-row" default-table-style="basic-table">
+        <field name="inventoryCountId"><hidden/></field>
+        <field name="uploadedFile" title="${uiLabelMap.ProductCycleCountCsvFile}" tooltip="${uiLabelMap.ProductCycleCountUploadHint}"><file/></field>
+        <field name="submitButton" title="${uiLabelMap.CommonUpload}"><submit button-type="button"/></field>
+    </form>
+
+    <grid name="ListInventoryCountImportSkipped" list-name="importSkippedRows" paginate="false"
+        header-row-style="header-row-2" odd-row-style="alternate-row" default-table-style="basic-table hover-bar">
+        <field name="rowNumber" title="${uiLabelMap.ProductCycleCountCsvRow}"><display/></field>
+        <field name="itemSeqId" title="${uiLabelMap.CommonItem}"><display/></field>
+        <field name="reason" title="${uiLabelMap.ProductCycleCountSkipReason}"><display/></field>
+    </grid>
+</forms>

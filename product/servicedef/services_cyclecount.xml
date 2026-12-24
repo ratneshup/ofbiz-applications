@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+
+<services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://ofbiz.apache.org/dtds/services.xsd">
+    <description>Inventory Cycle Count Services</description>
+    <vendor>OFBiz</vendor>
+    <version>1.0</version>
+
+    <!-- CRUD services of the Cycle Count entities. They carry no workflow rules, so that other flows can reuse the entities and
+         data can be corrected through a service. The Cycle Count services below apply the rules and use these to write.
+         The delete services remove one row each, dependent rows first. The status log has no update or delete service, as
+         entity-auto refuses both for a log that records who made the change: remove its rows as entity data before their item
+         or count. -->
+    <service name="createInventoryCount" default-entity-name="InventoryCount" engine="entity-auto" invoke="create" auth="true">
+        <description>Create an Inventory Count</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="CREATE"/>
+        <auto-attributes include="pk" mode="OUT" optional="false"/>
+        <auto-attributes include="nonpk" mode="IN" optional="true"/>
+    </service>
+    <service name="updateInventoryCount" default-entity-name="InventoryCount" engine="entity-auto" invoke="update" auth="true">
+        <description>Update an Inventory Count. A change of status must be a valid StatusValidChange transition</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <auto-attributes include="pk" mode="IN" optional="false"/>
+        <auto-attributes include="nonpk" mode="IN" optional="true"/>
+        <attribute name="oldStatusId" type="String" mode="OUT" optional="true"/>
+    </service>
+    <service name="deleteInventoryCount" default-entity-name="InventoryCount" engine="entity-auto" invoke="delete" auth="true">
+        <description>Delete an Inventory Count that has no dependent rows</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="DELETE"/>
+        <auto-attributes include="pk" mode="IN" optional="false"/>
+    </service>
+    <service name="createInventoryCountItem" default-entity-name="InventoryCountItem" engine="entity-auto" invoke="create" auth="true">
+        <description>Create an Inventory Count Item, with the next itemSeqId of its count</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="CREATE"/>
+        <auto-attributes include="pk" mode="IN" optional="false"/>
+        <auto-attributes include="nonpk" mode="IN" optional="true"/>
+        <override name="itemSeqId" mode="OUT"/>
+    </service>
+    <service name="updateInventoryCountItem" default-entity-name="InventoryCountItem" engine="entity-auto" invoke="update" auth="true">
+        <description>Update an Inventory Count Item. A change of status must be a valid StatusValidChange transition</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <auto-attributes include="pk" mode="IN" optional="false"/>
+        <auto-attributes include="nonpk" mode="IN" optional="true"/>
+        <attribute name="oldStatusId" type="String" mode="OUT" optional="true"/>
+    </service>
+    <service name="deleteInventoryCountItem" default-entity-name="InventoryCountItem" engine="entity-auto" invoke="delete" auth="true">
+        <description>Delete an Inventory Count Item that has no dependent rows</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="DELETE"/>
+        <auto-attributes include="pk" mode="IN" optional="false"/>
+    </service>
+    <service name="createInventoryCountStatus" default-entity-name="InventoryCountStatus" engine="entity-auto" invoke="create" auth="true">
+        <description>Add one row to the status log of an Inventory Count or of one of its items. The changing user is the one running the service</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <auto-attributes include="pk" mode="OUT" optional="false"/>
+        <auto-attributes include="nonpk" mode="IN" optional="true"/>
+    </service>
+
+    <!-- Cycle Count services -->
+    <service name="createCycleCount" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
+            invoke="createCycleCount">
+        <description>Create an empty Cycle Count (the header only) in INV_COUNT_CREATED status, with its Created status row.
+            The status is not an input, so a count cannot be started in any other status. Items are added to it in a
+            separate step</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="CREATE"/>
+        <attribute name="facilityId" type="String" mode="IN" optional="false"/>
+        <attribute name="countName" type="String" mode="IN" optional="true"/>
+        <attribute name="dueDate" type="Timestamp" mode="IN" optional="false"/>
+        <attribute name="inventoryCountId" type="String" mode="OUT" optional="false"/>
+    </service>
+
+    <service name="addInventoryCountItem" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
+            invoke="addInventoryCountItem">
+        <description>Add one non-serialized inventory item of the count's facility to a draft Inventory Count as a Count Item,
+            left as Created. Fails when the inventory is already in an open count, has no location or has
+            no stock on hand</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="inventoryItemId" type="String" mode="IN" optional="false"/>
+        <attribute name="itemSeqId" type="String" mode="OUT" optional="false"/>
+    </service>
+
+    <!-- Status helpers: every Cycle Count and Count Item transition goes through these (validated, atomic, audited).
+         They are building blocks for the workflow services. Like every Cycle Count service they require the Facility permission (FACILITY_UPDATE), and
+         they validate the transition but not whom the Manager acts for. -->
+    <service name="changeInventoryCountStatus" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
+            invoke="changeInventoryCountStatus">
+        <description>Move an Inventory Count to another status. The change must be a valid StatusValidChange transition, is
+            applied only while the count is still in the status that was read, and writes an InventoryCountStatus row</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="statusId" type="String" mode="IN" optional="false"/>
+        <attribute name="expectedStatusId" type="String" mode="IN" optional="true">
+            <description>When given, the change fails unless the count is currently in this status</description>
+        </attribute>
+        <attribute name="changeReason" type="String" mode="IN" optional="true"/>
+        <attribute name="previousStatusId" type="String" mode="OUT" optional="false"/>
+    </service>
+    <service name="changeInventoryCountItemStatus" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
+            invoke="changeInventoryCountItemStatus">
+        <description>Move an Inventory Count Item to another status, optionally setting countedByUserLogin,
+            quantity, systemQuantityOnHand, submittedDate, physicalInventoryId or comments in the same atomic write. Only the workflow fields
+            listed here can change with a status, and a field that is not given is left as it is. The change must be a valid
+            StatusValidChange transition, writes an InventoryCountStatus row, and lets the count advance to review</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="itemSeqId" type="String" mode="IN" optional="false"/>
+        <attribute name="statusId" type="String" mode="IN" optional="false"/>
+        <attribute name="expectedStatusId" type="String" mode="IN" optional="true">
+            <description>When given, the change fails unless the item is currently in this status</description>
+        </attribute>
+        <attribute name="countedByUserLogin" type="String" mode="IN" optional="true"/>
+        <attribute name="quantity" type="BigDecimal" mode="IN" optional="true"/>
+        <attribute name="systemQuantityOnHand" type="BigDecimal" mode="IN" optional="true"/>
+        <attribute name="submittedDate" type="Timestamp" mode="IN" optional="true"/>
+        <attribute name="physicalInventoryId" type="String" mode="IN" optional="true"/>
+        <attribute name="comments" type="String" mode="IN" optional="true"/>
+        <attribute name="changeReason" type="String" mode="IN" optional="true"/>
+        <attribute name="previousStatusId" type="String" mode="OUT" optional="false"/>
+    </service>
+    <service name="advanceInventoryCountToReview" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
+            invoke="advanceInventoryCountToReview">
+        <description>Advance an approved Inventory Count to review once none of its items is still created. A count that is not approved is left as it is, so the advance is one-way</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="advanced" type="Boolean" mode="OUT" optional="false"/>
+    </service>
+    <service name="stampProductFacilityLocationCountDate" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
+            invoke="stampProductFacilityLocationCountDate">
+        <description>Record the date a product was last counted at a facility location, creating the ProductFacilityLocation
+            row when the combination has none yet</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="productId" type="String" mode="IN" optional="false"/>
+        <attribute name="facilityId" type="String" mode="IN" optional="false"/>
+        <attribute name="locationSeqId" type="String" mode="IN" optional="false"/>
+        <attribute name="countDate" type="Timestamp" mode="IN" optional="true">
+            <description>Defaults to now</description>
+        </attribute>
+    </service>
+
+    <!-- Supervisor decisions on a submitted Count Item -->
+    <service name="acceptInventoryCountItem" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountItemServices.groovy"
+            invoke="acceptInventoryCountItem">
+        <description>Accept a submitted Count Item: post the Physical Inventory adjustment that brings the inventory item to
+            the counted quantity (reason Cycle Count), complete the item and stamp the last-counted date of the product at the
+            location. Nothing is posted when the inventory already matches the counted quantity</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="itemSeqId" type="String" mode="IN" optional="false"/>
+        <attribute name="changeReason" type="String" mode="IN" optional="true"/>
+        <attribute name="physicalInventoryId" type="String" mode="OUT" optional="true">
+            <description>The adjustment created, absent when the inventory already matched the counted quantity</description>
+        </attribute>
+        <attribute name="quantityOnHandVar" type="BigDecimal" mode="OUT" optional="false"/>
+    </service>
+    <service name="updateInventoryCountItemQuantity" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountItemServices.groovy"
+            invoke="updateInventoryCountItemQuantity">
+        <description>Correct the counted quantity of a Submitted Count Item while its Cycle Count is approved or in review, instead
+            of rejecting it. The on-hand snapshot taken at submit is kept, so the variance follows the new
+            quantity. A reason is required, and the old quantity, the new one, the reason and the user are recorded in the
+            item's audit log. The item stays Submitted and no inventory is adjusted</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="itemSeqId" type="String" mode="IN" optional="false"/>
+        <attribute name="quantity" type="BigDecimal" mode="IN" optional="false">
+            <description>The corrected counted quantity, zero or more</description>
+        </attribute>
+        <attribute name="changeReason" type="String" mode="IN" optional="true">
+            <description>Required, and at most 150 characters; the service checks it itself so that the user gets a clear message</description>
+        </attribute>
+    </service>
+    <service name="rejectInventoryCountItem" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountItemServices.groovy"
+            invoke="rejectInventoryCountItem">
+        <description>Reject a submitted Count Item: close it with no adjustment. A rejected count leaves no last-counted date
+            on the location</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="itemSeqId" type="String" mode="IN" optional="false"/>
+        <attribute name="changeReason" type="String" mode="IN" optional="true"/>
+    </service>
+
+    <!-- Counting -->
+    <service name="submitInventoryCountItem" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountItemServices.groovy"
+            invoke="submitInventoryCountItem">
+        <description>Submit the quantity counted for a created Count Item, together with a fresh snapshot of the
+            quantity on hand. An exact match completes the item at once (no adjustment); any variance sends it to the
+            Supervisor as submitted. Only a created item can be submitted</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="itemSeqId" type="String" mode="IN" optional="false"/>
+        <attribute name="quantity" type="BigDecimal" mode="IN" optional="false">
+            <description>The quantity counted, zero or more</description>
+        </attribute>
+        <attribute name="changeReason" type="String" mode="IN" optional="true"/>
+        <attribute name="outcomeStatusId" type="String" mode="OUT" optional="false"/>
+        <attribute name="variance" type="BigDecimal" mode="OUT" optional="false"/>
+        <attribute name="systemQuantityOnHand" type="BigDecimal" mode="OUT" optional="false"/>
+    </service>
+
+    <!-- Export for counting away from the system -->
+    <service name="exportInventoryCountCsv" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountImportExportServices.groovy"
+            invoke="exportInventoryCountCsv">
+        <description>Build the CSV of the Count Items of an Inventory Count that are still waiting to be counted (created): keys, product, location,
+            container ID and an empty counted quantity column. The system quantity is left out on purpose, so the count stays blind</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="csvContent" type="String" mode="OUT" optional="false"/>
+        <attribute name="fileName" type="String" mode="OUT" optional="false"/>
+        <attribute name="itemCount" type="Integer" mode="OUT" optional="false"/>
+    </service>
+    <service name="importInventoryCountCsv" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountImportExportServices.groovy"
+            invoke="importInventoryCountCsv" use-transaction="false">
+        <description>Read the counted quantities of a CSV filled in away from the system (see exportInventoryCountCsv) and submit them,
+            one Count Item per row, each row in a transaction of its own (the service itself runs in none, so that no transaction
+            stays open for the whole file). A row that cannot be applied is skipped and reported with
+            its reason while the others are still applied. Only created items are submitted, and only while the
+            Inventory Count is approved or in review</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="uploadedFile" type="java.nio.ByteBuffer" mode="IN" optional="true">
+            <description>The CSV file, as the uploaded bytes (the type OFBiz's other CSV imports use). It is optional so that a missing
+                file is answered with a message</description>
+        </attribute>
+        <attribute name="_uploadedFile_fileName" type="String" mode="IN" optional="true"/>
+        <attribute name="importSummary" type="String" mode="OUT" optional="false"/>
+        <attribute name="rowsRead" type="Integer" mode="OUT" optional="false"/>
+        <attribute name="submittedCount" type="Integer" mode="OUT" optional="false"/>
+        <attribute name="completedCount" type="Integer" mode="OUT" optional="false"/>
+        <attribute name="blankCount" type="Integer" mode="OUT" optional="false"/>
+        <attribute name="skippedCount" type="Integer" mode="OUT" optional="false"/>
+        <attribute name="skippedRows" type="List" mode="OUT" optional="false"/>
+    </service>
+
+    <!-- Whole-count actions -->
+    <service name="approveInventoryCount" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
+            invoke="approveInventoryCount">
+        <description>Approve a draft Inventory Count: it becomes approved, which opens its items for counting and closes it to new
+            items. A count with no items cannot be approved</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="changeReason" type="String" mode="IN" optional="true"/>
+        <attribute name="itemCount" type="Integer" mode="OUT" optional="false"/>
+    </service>
+
+    <service name="cancelInventoryCount" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
+            invoke="cancelInventoryCount">
+        <description>Cancel an Inventory Count that is not yet finished (draft, approved or in review): the count is cancelled and
+            so is every item that has no outcome yet, while items already completed or rejected keep theirs.
+            No inventory is adjusted. The item changes are recorded under the user who cancelled the count</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="changeReason" type="String" mode="IN" optional="true"/>
+        <attribute name="cancelledCount" type="Integer" mode="OUT" optional="false"/>
+    </service>
+
+    <service name="cancelInventoryCountItem" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
+            invoke="cancelInventoryCountItem">
+        <description>Cancel one Inventory Count Item that has not been submitted yet (it is still created) in a count
+            that is draft, approved or in review. A submitted item has a counted quantity and is rejected, not cancelled. The inventory
+            of a cancelled item can be added to another count</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="itemSeqId" type="String" mode="IN" optional="false"/>
+        <attribute name="changeReason" type="String" mode="IN" optional="true"/>
+    </service>
+
+    <service name="completeInventoryCount" engine="groovy" auth="true"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountServices.groovy"
+            invoke="completeInventoryCount">
+        <description>Complete an Inventory Count that is in review: allowed only when it has items and every item has an outcome
+            (completed, rejected or cancelled). Only the count's status changes; the items are left as they
+            are and no inventory is adjusted</description>
+        <permission-service service-name="facilityPermissionCheck" main-action="UPDATE"/>
+        <attribute name="inventoryCountId" type="String" mode="IN" optional="false"/>
+        <attribute name="changeReason" type="String" mode="IN" optional="true"/>
+        <attribute name="itemCount" type="Integer" mode="OUT" optional="false"/>
+    </service>
+</services>
