@@ -283,7 +283,7 @@ under the License.
                 <set field="viewIndex" from-field="parameters.VIEW_INDEX" type="Integer" default-value="0"/>
                 <set field="viewSizeDefaultValue" value="${groovy: modelTheme.getDefaultViewSize()}" type="Integer"/>
                 <set field="viewSize" from-field="parameters.VIEW_SIZE" type="Integer" default-value="${viewSizeDefaultValue}"/>
-                <script location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/FindInventoryCountCandidates.groovy"/>
+                <script location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/AddInventoryCountItems.groovy"/>
             </actions>
             <widgets>
                 <decorator-screen name="CommonCycleCountDecorator">
@@ -351,7 +351,7 @@ under the License.
                 <set field="viewIndex" from-field="parameters.VIEW_INDEX" type="Integer" default-value="0"/>
                 <set field="viewSizeDefaultValue" value="${groovy: modelTheme.getDefaultViewSize()}" type="Integer"/>
                 <set field="viewSize" from-field="parameters.VIEW_SIZE" type="Integer" default-value="${viewSizeDefaultValue}"/>
-                <script location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/FindReviewItems.groovy"/>
+                <script location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/ReviewCycleCount.groovy"/>
             </actions>
             <widgets>
                 <decorator-screen name="CommonCycleCountDecorator">

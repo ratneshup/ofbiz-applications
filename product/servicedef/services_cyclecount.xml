@@ -226,7 +226,7 @@ under the License.
 
     <!-- Export for counting away from the system -->
     <service name="exportInventoryCountCsv" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountFileServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountImportExportServices.groovy"
             invoke="exportInventoryCountCsv">
         <description>Build the CSV of the Count Items of an Inventory Count that are still waiting to be counted (created): keys, product, location,
             container ID and an empty counted quantity column. The system quantity is left out on purpose, so the count stays blind</description>
@@ -237,7 +237,7 @@ under the License.
         <attribute name="itemCount" type="Integer" mode="OUT" optional="false"/>
     </service>
     <service name="importInventoryCountCsv" engine="groovy" auth="true"
-            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountFileServices.groovy"
+            location="component://product/src/main/groovy/org/apache/ofbiz/product/facility/cyclecount/InventoryCountImportExportServices.groovy"
             invoke="importInventoryCountCsv" use-transaction="false">
         <description>Read the counted quantities of a CSV filled in away from the system (see exportInventoryCountCsv) and submit them,
             one Count Item per row, each row in a transaction of its own (the service itself runs in none, so that no transaction
