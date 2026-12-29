@@ -105,4 +105,30 @@ under the License.
             <key-map field-name="productStoreGroupId"/>
         </view-link>
     </view-entity>
+
+    <!-- Inventory Cycle Count views (the entities are in the datamodel component) -->
+
+    <view-entity entity-name="InventoryCountItemStatusCount"
+            package-name="org.apache.ofbiz.product.inventory.count"
+            title="Number of Count Items of an Inventory Count in each status">
+        <member-entity entity-alias="ICI" entity-name="InventoryCountItem"/>
+        <alias entity-alias="ICI" name="inventoryCountId" group-by="true"/>
+        <alias entity-alias="ICI" name="statusId" group-by="true"/>
+        <alias entity-alias="ICI" name="itemCount" field="itemSeqId" function="count"/>
+    </view-entity>
+
+    <view-entity entity-name="InventoryCountItemAndCount"
+            package-name="org.apache.ofbiz.product.inventory.count"
+            title="Inventory Count Item with its Inventory Count">
+        <member-entity entity-alias="ICI" entity-name="InventoryCountItem"/>
+        <member-entity entity-alias="IC" entity-name="InventoryCount"/>
+        <alias-all entity-alias="ICI"/>
+        <alias entity-alias="IC" name="facilityId"/>
+        <alias entity-alias="IC" name="countName"/>
+        <alias entity-alias="IC" name="countStatusId" field="statusId"/>
+        <alias entity-alias="IC" name="dueDate"/>
+        <view-link entity-alias="ICI" rel-entity-alias="IC">
+            <key-map field-name="inventoryCountId"/>
+        </view-link>
+    </view-entity>
 </entitymodel>
